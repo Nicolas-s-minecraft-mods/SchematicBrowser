@@ -4,7 +4,7 @@ Schematic Browser is a client mod for Minecraft 1.21.1 (NeoForge). It is an in-g
 
 ## State
 
-The project has the build, the CI and the conventions. The mod has the download logic, the source client and the link to Forgematica. It has no screen and no enabled source yet. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
+The project has the build, the CI and the conventions. The mod has the browser screen, the download logic, the source client and the link to Forgematica. It has no enabled source yet: the screen shows a message. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
 
 ## Side
 
@@ -15,6 +15,22 @@ The project has the build, the CI and the conventions. The mod has the download 
 ## Languages
 
 The game texts are in English (`en_us`) and in French (`fr_fr`). The build fails when a key is missing in one file.
+
+## Screen
+
+The browser screen is in the package `client`.
+
+- The key B opens the screen. The player can change the key in the controls (category "Schematic Browser"). The button "Config" of the mod in the mod list also opens the screen.
+- The top row has the search field, the button "Search", the order and the category. The key Enter in the search field starts the search.
+- The list at the left shows the results of one page: the name and the author. The buttons "< Page" and "Page >" change the page.
+- A click on a result shows its details at the right: name, author, size, Minecraft version, downloads, license and description.
+- The button "Download" downloads the file of the selected schematic. The status line shows the progress in percent, or in KiB when the server does not give the length.
+- When the file exists, the screen asks the player: "Keep both" or "Replace".
+- The button "Load in Forgematica" loads the downloaded file as a placement at the player. The button is active only in a world.
+- The status line shows the errors in red.
+- With no enabled source, the screen shows the message "No source of schematics is enabled in this version."
+- The requests and the downloads run on worker threads. The screen gets their results on the client thread.
+- The pictures of the schematics are not in the screen (**planned**, #5).
 
 ## Sources
 
@@ -31,7 +47,7 @@ The source logic is in the package `source`.
 
 ## Download
 
-The download logic is in the package `download`. The screen uses it (**planned**, #5).
+The download logic is in the package `download`. The screen uses it.
 
 - The file goes to `schematics/<source id>/<name>.<extension>` in the game folder. Litematica (Forgematica) reads its schematics in the folder `schematics`.
 - The source id has 1 to 32 characters: lowercase letters, digits, `-` and `_`.
@@ -47,7 +63,7 @@ The download logic is in the package `download`. The screen uses it (**planned**
 
 ## Forgematica
 
-The link to Forgematica (Litematica for NeoForge) is in the package `litematica`. The screen uses it (**planned**, #5).
+The link to Forgematica (Litematica for NeoForge) is in the package `litematica`. The screen uses it.
 
 - Forgematica is optional. The mod has no compile dependency on it. The class `LitematicaBridge` finds the classes of Litematica (package `fi.dy.masa.litematica`) by reflection.
 - With Forgematica, the downloads go to the schematics folder of Litematica. This folder can be a custom folder in the options of Litematica. With no Forgematica, the downloads go to the folder `schematics` of the game folder.
@@ -59,5 +75,4 @@ The link to Forgematica (Litematica for NeoForge) is in the package `litematica`
 
 ## Features
 
-- **Planned (#5)**: the browser screen.
 - **Planned (#8)**: more sources and a view of the local files.

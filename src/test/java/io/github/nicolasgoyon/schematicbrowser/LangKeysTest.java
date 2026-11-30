@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.nicolasgoyon.schematicbrowser.client.BrowserState;
 import io.github.nicolasgoyon.schematicbrowser.download.DownloadError;
 import io.github.nicolasgoyon.schematicbrowser.litematica.PlacementResult;
 import io.github.nicolasgoyon.schematicbrowser.source.Sort;
@@ -54,6 +55,16 @@ class LangKeysTest {
         for (PlacementResult result : PlacementResult.values()) {
             assertTrue(texts.has(result.translationKey()), language + ": " + result.translationKey());
             assertTrue(texts.get(result.translationKey()).getAsString().contains("%s"), result.translationKey());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en_us", "fr_fr"})
+    void eachMessageOfTheScreenHasAText(String language) throws IOException {
+        JsonObject texts = lang(language);
+        for (String key : new String[] {BrowserState.NO_SOURCE, BrowserState.NO_RESULTS, BrowserState.DOWNLOADED,
+                BrowserState.FILE_EXISTS_QUESTION}) {
+            assertTrue(texts.has(key), language + ": " + key);
         }
     }
 }

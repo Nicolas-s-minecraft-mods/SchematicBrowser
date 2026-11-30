@@ -1,0 +1,34 @@
+package io.github.nicolasgoyon.schematicbrowser;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github.nicolasgoyon.schematicbrowser.download.DownloadError;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** Each text key that the code uses has a text in each language. */
+class LangKeysTest {
+    private static JsonObject lang(String language) throws IOException {
+        String path = "/assets/schematicbrowser/lang/" + language + ".json";
+        try (InputStream in = LangKeysTest.class.getResourceAsStream(path)) {
+            assertNotNull(in, path);
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en_us", "fr_fr"})
+    void eachDownloadErrorHasAText(String language) throws IOException {
+        JsonObject texts = lang(language);
+        for (DownloadError error : DownloadError.values()) {
+            assertTrue(texts.has(error.translationKey()), language + ": " + error.translationKey());
+        }
+    }
+}

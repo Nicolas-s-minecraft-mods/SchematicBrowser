@@ -1,3 +1,13 @@
 {
-  "fml.menu.mods.info.description.schematicbrowser": "An in-game browser of building schematics. Search, filter and download a schematic, then use it with Litematica (Forgematica). Client only."
+  "fml.menu.mods.info.description.schematicbrowser": "An in-game browser of building schematics. Search, filter and download a schematic, then use it with Litematica (Forgematica). Client only.",
+  "schematicbrowser.download.error.bad_target": "The target folder is not safe.",
+  "schematicbrowser.download.error.file_exists": "A file with this name exists.",
+  "schematicbrowser.download.error.host_not_allowed": "The mod does not download from this site.",
+  "schematicbrowser.download.error.http_status": "The server refused the download.",
+  "schematicbrowser.download.error.network": "The connection to the server failed.",
+  "schematicbrowser.download.error.not_a_schematic": "The file is not a schematic.",
+  "schematicbrowser.download.error.timeout": "The download took too much time.",
+  "schematicbrowser.download.error.too_large": "The file is too large.",
+  "schematicbrowser.download.error.too_many_redirects": "The server sent too many redirects.",
+  "schematicbrowser.download.error.write": "The mod cannot write the file."
 }

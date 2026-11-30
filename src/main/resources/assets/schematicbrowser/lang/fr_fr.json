@@ -1,3 +1,13 @@
 {
-  "fml.menu.mods.info.description.schematicbrowser": "Un navigateur de schémas de construction dans le jeu. Cherchez, filtrez et téléchargez un schéma, puis utilisez-le avec Litematica (Forgematica). Client uniquement."
+  "fml.menu.mods.info.description.schematicbrowser": "Un navigateur de schémas de construction dans le jeu. Cherchez, filtrez et téléchargez un schéma, puis utilisez-le avec Litematica (Forgematica). Client uniquement.",
+  "schematicbrowser.download.error.bad_target": "Le dossier cible n'est pas sûr.",
+  "schematicbrowser.download.error.file_exists": "Un fichier avec ce nom existe déjà.",
+  "schematicbrowser.download.error.host_not_allowed": "Le mod ne télécharge pas depuis ce site.",
+  "schematicbrowser.download.error.http_status": "Le serveur a refusé le téléchargement.",
+  "schematicbrowser.download.error.network": "La connexion au serveur a échoué.",
+  "schematicbrowser.download.error.not_a_schematic": "Le fichier n'est pas un schéma.",
+  "schematicbrowser.download.error.timeout": "Le téléchargement a pris trop de temps.",
+  "schematicbrowser.download.error.too_large": "Le fichier est trop gros.",
+  "schematicbrowser.download.error.too_many_redirects": "Le serveur a envoyé trop de redirections.",
+  "schematicbrowser.download.error.write": "Le mod ne peut pas écrire le fichier."
 }

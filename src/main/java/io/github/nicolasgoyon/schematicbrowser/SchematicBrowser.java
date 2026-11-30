@@ -1,8 +1,11 @@
 package io.github.nicolasgoyon.schematicbrowser;
 
 import com.mojang.logging.LogUtils;
+import io.github.nicolasgoyon.schematicbrowser.client.ClientSetup;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 
@@ -19,7 +22,15 @@ public final class SchematicBrowser {
 
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public SchematicBrowser(ModContainer container) {
+    public SchematicBrowser(IEventBus modBus, ModContainer container) {
         LOGGER.debug("{} {} starts", MOD_ID, container.getModInfo().getVersion());
+        ClientSetup.register(modBus, container);
+    }
+
+    /** Gives the version of the mod. */
+    public static String version() {
+        return ModList.get().getModContainerById(MOD_ID)
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("unknown");
     }
 }

@@ -9,11 +9,11 @@ NeoForge client mod: an in-game browser of building schematics. Search, filter a
 
 ## State
 
-The mod is in development. It has no release. The project has the build, the CI and the conventions. The features are in the issues of the epic [#1](https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser/issues/1).
+The mod is in development. It has no release. It has the browser screen, the download and the link to Forgematica. No source of schematics is enabled yet. The features are in the issues of the epic [#1](https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser/issues/1).
 
-## Features (planned)
+## Features
 
-- A screen to search the schematics of public sources, with filters and a preview.
+- A screen to search the schematics of public sources, with filters and the details of a schematic. The key B opens it.
 - A download button that puts the file in the schematics folder of Forgematica.
 - A button that loads the downloaded schematic in Forgematica as a placement.
 

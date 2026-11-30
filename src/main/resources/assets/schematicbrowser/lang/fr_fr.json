@@ -9,5 +9,12 @@
   "schematicbrowser.download.error.timeout": "Le téléchargement a pris trop de temps.",
   "schematicbrowser.download.error.too_large": "Le fichier est trop gros.",
   "schematicbrowser.download.error.too_many_redirects": "Le serveur a envoyé trop de redirections.",
-  "schematicbrowser.download.error.write": "Le mod ne peut pas écrire le fichier."
+  "schematicbrowser.download.error.write": "Le mod ne peut pas écrire le fichier.",
+  "schematicbrowser.sort.name": "Nom",
+  "schematicbrowser.sort.newest": "Plus récents",
+  "schematicbrowser.sort.popular": "Plus téléchargés",
+  "schematicbrowser.source.error.bad_answer": "La réponse de la source n'est pas valide.",
+  "schematicbrowser.source.error.network": "La connexion à la source a échoué.",
+  "schematicbrowser.source.error.not_found": "La source n'a pas de schéma avec cet identifiant.",
+  "schematicbrowser.source.error.refused": "La source a refusé la requête. Réessayez plus tard."
 }

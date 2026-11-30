@@ -4,7 +4,7 @@ Schematic Browser is a client mod for Minecraft 1.21.1 (NeoForge). It is an in-g
 
 ## State
 
-The project has the build, the CI and the conventions. The mod has the download logic, with no screen yet. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
+The project has the build, the CI and the conventions. The mod has the download logic and the source client, with no screen and no enabled source yet. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
 
 ## Side
 
@@ -15,6 +15,19 @@ The project has the build, the CI and the conventions. The mod has the download 
 ## Languages
 
 The game texts are in English (`en_us`) and in French (`fr_fr`). The build fails when a key is missing in one file.
+
+## Sources
+
+The source logic is in the package `source`.
+
+- A source is a site with schematics. It searches, filters (text, category, game version, order) and gives pages of results. It also gives the details of one schematic: name, author, size, materials, pictures, license and the URI of the file.
+- The mod enables a source only when the terms of the site allow a third-party client. The list of enabled sources is empty (**planned**, #2 and #4: the owner selects the first source).
+- The requests of a source run on a worker thread, never on the render thread.
+- A source has a minimum time between two requests. The client waits for this time before each request.
+- The client keeps each result for 5 minutes, with 64 results at most for each type. It keeps no failure.
+- A JSON request uses HTTPS and an allowed host. It has a time limit of 15 seconds to the headers and a size limit of 2 MiB. It does not follow the redirects.
+- Each cause of a failure has a text for the player in English and in French.
+- The tests use recorded answers in `src/test/resources/fixtures`. No test uses the network.
 
 ## Download
 
@@ -34,7 +47,6 @@ The download logic is in the package `download`. The screen uses it (**planned**
 
 ## Features
 
-- **Planned (#4)**: a client for a source of schematics. It searches, filters and gives the details of a schematic.
 - **Planned (#5)**: the browser screen.
 - **Planned (#7)**: a placement in Forgematica from a downloaded schematic.
 - **Planned (#8)**: more sources and a view of the local files.

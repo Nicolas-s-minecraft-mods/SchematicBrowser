@@ -9,5 +9,12 @@
   "schematicbrowser.download.error.timeout": "The download took too much time.",
   "schematicbrowser.download.error.too_large": "The file is too large.",
   "schematicbrowser.download.error.too_many_redirects": "The server sent too many redirects.",
-  "schematicbrowser.download.error.write": "The mod cannot write the file."
+  "schematicbrowser.download.error.write": "The mod cannot write the file.",
+  "schematicbrowser.sort.name": "Name",
+  "schematicbrowser.sort.newest": "Newest",
+  "schematicbrowser.sort.popular": "Most downloaded",
+  "schematicbrowser.source.error.bad_answer": "The answer of the source is not valid.",
+  "schematicbrowser.source.error.network": "The connection to the source failed.",
+  "schematicbrowser.source.error.not_found": "The source has no schematic with this id.",
+  "schematicbrowser.source.error.refused": "The source refused the request. Try again later."
 }

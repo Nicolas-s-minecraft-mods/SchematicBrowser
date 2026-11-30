@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.nicolasgoyon.schematicbrowser.download.DownloadError;
+import io.github.nicolasgoyon.schematicbrowser.source.Sort;
+import io.github.nicolasgoyon.schematicbrowser.source.SourceException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -29,6 +31,18 @@ class LangKeysTest {
         JsonObject texts = lang(language);
         for (DownloadError error : DownloadError.values()) {
             assertTrue(texts.has(error.translationKey()), language + ": " + error.translationKey());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en_us", "fr_fr"})
+    void eachSourceErrorAndSortHasAText(String language) throws IOException {
+        JsonObject texts = lang(language);
+        for (SourceException.Cause cause : SourceException.Cause.values()) {
+            assertTrue(texts.has(cause.translationKey()), language + ": " + cause.translationKey());
+        }
+        for (Sort sort : Sort.values()) {
+            assertTrue(texts.has(sort.translationKey()), language + ": " + sort.translationKey());
         }
     }
 }

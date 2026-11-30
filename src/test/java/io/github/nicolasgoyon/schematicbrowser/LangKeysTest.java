@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.nicolasgoyon.schematicbrowser.download.DownloadError;
+import io.github.nicolasgoyon.schematicbrowser.litematica.PlacementResult;
 import io.github.nicolasgoyon.schematicbrowser.source.Sort;
 import io.github.nicolasgoyon.schematicbrowser.source.SourceException;
 import java.io.IOException;
@@ -43,6 +44,16 @@ class LangKeysTest {
         }
         for (Sort sort : Sort.values()) {
             assertTrue(texts.has(sort.translationKey()), language + ": " + sort.translationKey());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en_us", "fr_fr"})
+    void eachPlacementResultHasATextWithTheFileName(String language) throws IOException {
+        JsonObject texts = lang(language);
+        for (PlacementResult result : PlacementResult.values()) {
+            assertTrue(texts.has(result.translationKey()), language + ": " + result.translationKey());
+            assertTrue(texts.get(result.translationKey()).getAsString().contains("%s"), result.translationKey());
         }
     }
 }

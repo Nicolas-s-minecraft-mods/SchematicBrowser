@@ -27,3 +27,11 @@ type = "required"
 versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
+
+# Forgematica (Litematica for NeoForge) is optional. With it, the mod loads a downloaded schematic as a placement.
+[[dependencies.${mod_id}]]
+modId = "forgematica"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"

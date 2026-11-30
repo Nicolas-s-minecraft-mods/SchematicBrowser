@@ -4,7 +4,7 @@ Schematic Browser is a client mod for Minecraft 1.21.1 (NeoForge). It is an in-g
 
 ## State
 
-The project has the build, the CI and the conventions. The mod has the download logic and the source client, with no screen and no enabled source yet. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
+The project has the build, the CI and the conventions. The mod has the download logic, the source client and the link to Forgematica. It has no screen and no enabled source yet. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
 
 ## Side
 
@@ -45,8 +45,19 @@ The download logic is in the package `download`. The screen uses it (**planned**
 - The download runs on a worker thread, never on the render thread.
 - Each cause of a failure has a text for the player in English and in French.
 
+## Forgematica
+
+The link to Forgematica (Litematica for NeoForge) is in the package `litematica`. The screen uses it (**planned**, #5).
+
+- Forgematica is optional. The mod has no compile dependency on it. The class `LitematicaBridge` finds the classes of Litematica (package `fi.dy.masa.litematica`) by reflection.
+- With Forgematica, the downloads go to the schematics folder of Litematica. This folder can be a custom folder in the options of Litematica. With no Forgematica, the downloads go to the folder `schematics` of the game folder.
+- The button "Load in Forgematica" reads the file and adds it to the loaded schematics of Litematica. It then makes a placement at the position of the player. The placement is enabled, visible and selected. Its name is the file name with no extension.
+- Litematica reads a `.litematic` file directly. It converts a `.schem` file (Sponge) and a `.nbt` file (structure).
+- With no Forgematica, the mod tells the player the name of the file in the schematics folder.
+- When Forgematica has a different API, the mod tells the player that the version is not compatible. The file stays in the folder.
+- The calls to Litematica run on the client thread.
+
 ## Features
 
 - **Planned (#5)**: the browser screen.
-- **Planned (#7)**: a placement in Forgematica from a downloaded schematic.
 - **Planned (#8)**: more sources and a view of the local files.

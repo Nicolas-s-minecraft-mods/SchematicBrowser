@@ -47,6 +47,7 @@
   "schematicbrowser.sort.popular": "Plus téléchargés",
   "schematicbrowser.source.error.bad_answer": "La réponse de la source n'est pas valide.",
   "schematicbrowser.source.error.network": "La connexion à la source a échoué.",
+  "schematicbrowser.source.error.no_file": "Ce schéma n'a aucun fichier dans un format accepté par le mod.",
   "schematicbrowser.source.error.not_found": "La source n'a pas de schéma avec cet identifiant.",
   "schematicbrowser.source.error.refused": "La source a refusé la requête. Réessayez plus tard."
 }

@@ -15,7 +15,9 @@ public final class SourceException extends Exception {
         /** The answer of the source has an unknown form. */
         BAD_ANSWER,
         /** The source has no schematic with this id. */
-        NOT_FOUND;
+        NOT_FOUND,
+        /** The schematic has no file in a format that the mod accepts. */
+        NO_FILE;
 
         /** Gives the translation key of the text for the player. */
         public String translationKey() {

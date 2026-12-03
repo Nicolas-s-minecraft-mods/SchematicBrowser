@@ -9,7 +9,7 @@ NeoForge client mod: an in-game browser of building schematics. Search, filter a
 
 ## State
 
-The mod is in development. It has no release. It has the browser screen, the download and the link to Forgematica. No source of schematics is enabled yet. The features are in the issues of the epic [#1](https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser/issues/1).
+The mod is in development. It has no release. It has the browser screen, the download, the link to Forgematica and one source: the public API of [MineMev](https://www.minemev.com), with the schematics of RedenMC, Choculaterie and MCodex. The features are in the issues of the epic [#1](https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser/issues/1).
 
 ## Features
 

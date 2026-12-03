@@ -1,20 +1,24 @@
 package io.github.nicolasgoyon.schematicbrowser.source;
 
+import io.github.nicolasgoyon.schematicbrowser.download.Transport;
 import java.util.List;
 
 /**
  * The sources that the mod enables.
  *
- * <p>The list is empty: the mod enables a source only when the owner approves the terms of the site (issue #2).
+ * <p>The mod enables a source only when the site gives a documented public API, or states that it allows automated
+ * access. The enabled sources are:
+ *
+ * <ul>
+ *   <li>{@link MinemevSource}: the public API of MineMev, with the posts of RedenMC, Choculaterie and MCodex.
+ * </ul>
  */
 public final class Sources {
-    private static final List<SchematicSource> ENABLED = List.of();
-
     private Sources() {
     }
 
-    /** Gives the enabled sources. */
-    public static List<SchematicSource> enabled() {
-        return ENABLED;
+    /** Makes the enabled sources, in order. They send their requests with the transport. */
+    public static List<SchematicSource> enabled(Transport transport) {
+        return List.of(new MinemevSource(transport));
     }
 }

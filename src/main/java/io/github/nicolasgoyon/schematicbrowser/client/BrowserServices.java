@@ -34,7 +34,8 @@ public final class BrowserServices {
         if (instance == null) {
             String userAgent = "SchematicBrowser/" + SchematicBrowser.version()
                     + " (+https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser)";
-            instance = new BrowserServices(Sources.enabled(), new HttpTransport(userAgent), LitematicaBridge.create());
+            HttpTransport transport = new HttpTransport(userAgent);
+            instance = new BrowserServices(Sources.enabled(transport), transport, LitematicaBridge.create());
         }
         return instance;
     }

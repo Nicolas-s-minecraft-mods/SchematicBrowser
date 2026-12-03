@@ -4,7 +4,7 @@ Schematic Browser is a client mod for Minecraft 1.21.1 (NeoForge). It is an in-g
 
 ## State
 
-The project has the build, the CI and the conventions. The mod has the browser screen, the download logic, the source client and the link to Forgematica. It has no enabled source yet: the screen shows a message. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
+The project has the build, the CI and the conventions. The mod has the browser screen, the download logic, the source client, the source MineMev and the link to Forgematica. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
 
 ## Side
 
@@ -37,13 +37,27 @@ The browser screen is in the package `client`.
 The source logic is in the package `source`.
 
 - A source is a site with schematics. It searches, filters (text, category, game version, order) and gives pages of results. It also gives the details of one schematic: name, author, size, materials, pictures, license and the URI of the file.
-- The mod enables a source only when the terms of the site allow a third-party client. The list of enabled sources is empty (**planned**, #2 and #4: the owner selects the first source).
+- The mod enables a source only when the site gives a documented public API, or states that it allows automated access. The comment on issue #2 gives the status of each site.
 - The requests of a source run on a worker thread, never on the render thread.
 - A source has a minimum time between two requests. The client waits for this time before each request.
 - The client keeps each result for 5 minutes, with 64 results at most for each type. It keeps no failure.
 - A JSON request uses HTTPS and an allowed host. It has a time limit of 15 seconds to the headers and a size limit of 2 MiB. It does not follow the redirects.
 - Each cause of a failure has a text for the player in English and in French.
 - The tests use recorded answers in `src/test/resources/fixtures`. No test uses the network.
+- The requests send the User-Agent `SchematicBrowser/<version> (+https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser)`.
+
+### MineMev
+
+The class `MinemevSource` uses the public API v2 of MineMev (`https://www.minemev.com/api/v2/`). The developer page of MineMev states that this API "is public and free to use" (https://www.minemev.com/developers/).
+
+- The API also gives the posts of the sites that MineMev connects: RedenMC, Choculaterie and MCodex. The results of a search mix the posts of these sites.
+- The id of a schematic is `<site>/<post id>`, for example `redenmc/4gt52k1071ksolotiters`.
+- A search sends `search?page=&pagesize=&sort=&search=&tag=&versions=`. The order "Most downloaded" sends `sort=downloads`. MineMev has no order by name: the order "Name" sends `sort=newest`.
+- The categories are the top tags of MineMev: `resource-farming`, `mob-farming`, `storage-tech`, `redstone-tech`, `slimestone`, `tnt-tech`, `item-transport` and `micellaneous`.
+- The details send two requests: `details/<site>/<id>/` and `files/<site>/<id>/`. The file is the first file with the type `litematic`, `schem` or `nbt`. With no such file, the screen shows an error.
+- The author in the details is the field `creators`. MineMev gives no size, no materials and no license.
+- The allowed hosts are `minemev.com`, `redenmc.com`, `choculaterie.com` and `mcodex.org`, with their subdomains. The files of the connected sites are on these hosts.
+- The minimum time between two requests is 1 second.
 
 ## Download
 

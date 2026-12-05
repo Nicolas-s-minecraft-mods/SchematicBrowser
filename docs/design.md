@@ -31,6 +31,9 @@ The browser screen is in the package `client`.
 - With no enabled source, the screen shows the message "No source of schematics is enabled in this version."
 - The requests and the downloads run on worker threads. The screen gets their results on the client thread.
 - The pictures of the schematics are not in the screen (**planned**, #5).
+- The class `BrowserLayout` gives the positions of the widgets and of the text areas for each screen size, from 320x240 scaled. Each button gets the width of its text, with a minimum width.
+- The action buttons are at the bottom right. "Done" is at the right of the bottom row. "Download" and "Load in Forgematica" are on the same row or above it. "Keep both" and "Replace" are on the row above them. When the buttons of a row do not fit in the column, they go on more rows.
+- On a narrow screen, the order and the category go on two rows. The details text uses the space between the filters and the action buttons.
 
 ## Sources
 

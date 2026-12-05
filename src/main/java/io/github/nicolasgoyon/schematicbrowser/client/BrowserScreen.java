@@ -1,5 +1,6 @@
 package io.github.nicolasgoyon.schematicbrowser.client;
 
+import io.github.nicolasgoyon.schematicbrowser.client.BrowserLayout.Widget;
 import io.github.nicolasgoyon.schematicbrowser.download.DownloadError;
 import io.github.nicolasgoyon.schematicbrowser.download.DownloadException;
 import io.github.nicolasgoyon.schematicbrowser.download.DownloadRequest;
@@ -23,6 +24,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.lwjgl.glfw.GLFW;
@@ -35,8 +37,6 @@ import org.lwjgl.glfw.GLFW;
  * {@code Minecraft.execute}.
  */
 public final class BrowserScreen extends Screen {
-    private static final int MARGIN = 10;
-    private static final int ROW = 20;
     private static final int WHITE = 0xFFFFFF;
     private static final int GRAY = 0xA0A0A0;
     private static final int RED = 0xFF5555;
@@ -49,6 +49,7 @@ public final class BrowserScreen extends Screen {
     private String category = "";
     private Sort sort = Sort.POPULAR;
 
+    private BrowserLayout layout;
     private EditBox searchBox;
     private ResultList list;
     private Button previous;
@@ -69,64 +70,108 @@ public final class BrowserScreen extends Screen {
 
     @Override
     protected void init() {
-        int half = width / 2;
-        int top = 24;
+        List<String> categories = new ArrayList<>();
+        categories.add("");
+        client.ifPresent(c -> categories.addAll(c.source().categories()));
+        BrowserLayout layout = BrowserLayout.of(width, height, widget -> textWidth(widget, categories));
+        this.layout = layout;
+
         String text = searchBox == null ? "" : searchBox.getValue();
-        searchBox = new EditBox(font, MARGIN, top, half - MARGIN - 64, ROW,
+        BrowserLayout.Rect box = layout.widget(Widget.SEARCH_BOX);
+        searchBox = new EditBox(font, box.x(), box.y(), box.width(), box.height(),
                 Component.translatable("schematicbrowser.screen.search"));
         searchBox.setHint(Component.translatable("schematicbrowser.screen.search_hint"));
         searchBox.setValue(text);
         addRenderableWidget(searchBox);
-        addRenderableWidget(Button.builder(Component.translatable("schematicbrowser.screen.search"), b -> search(0))
-                .bounds(half - 60, top, 54, ROW).build());
+        addRenderableWidget(bounds(Button.builder(Component.translatable("schematicbrowser.screen.search"),
+                b -> search(0)), layout.widget(Widget.SEARCH)));
 
+        BrowserLayout.Rect sortRect = layout.widget(Widget.SORT);
         addRenderableWidget(CycleButton.<Sort>builder(s -> Component.translatable(s.translationKey()))
                 .withValues(Sort.values())
                 .withInitialValue(sort)
-                .create(half + 4, top, 120, ROW, Component.translatable("schematicbrowser.screen.sort"),
+                .create(sortRect.x(), sortRect.y(), sortRect.width(), sortRect.height(),
+                        Component.translatable("schematicbrowser.screen.sort"),
                         (button, value) -> {
                             sort = value;
                             search(0);
                         }));
-        List<String> categories = new ArrayList<>();
-        categories.add("");
-        client.ifPresent(c -> categories.addAll(c.source().categories()));
+        BrowserLayout.Rect categoryRect = layout.widget(Widget.CATEGORY);
         addRenderableWidget(CycleButton.<String>builder(BrowserScreen::categoryName)
                 .withValues(categories)
                 .withInitialValue(categories.contains(category) ? category : "")
-                .create(half + 128, top, Math.max(60, width - half - 128 - MARGIN), ROW,
+                .create(categoryRect.x(), categoryRect.y(), categoryRect.width(), categoryRect.height(),
                         Component.translatable("schematicbrowser.screen.category"),
                         (button, value) -> {
                             category = value;
                             search(0);
                         }));
 
-        int listTop = top + ROW + 6;
-        int bottom = height - 2 * ROW - 14;
-        list = new ResultList(minecraft, MARGIN, listTop, half - MARGIN - 4, bottom - listTop, this::select);
+        BrowserLayout.Rect listRect = layout.widget(Widget.LIST);
+        list = new ResultList(minecraft, listRect.x(), listRect.y(), listRect.width(), listRect.height(),
+                this::select);
         list.show(state.page().items());
         addRenderableWidget(list);
 
-        int buttons = height - ROW - 6;
-        previous = addRenderableWidget(Button.builder(Component.translatable("schematicbrowser.screen.previous"),
-                b -> search(state.query().page() - 1)).bounds(MARGIN, buttons, 60, ROW).build());
-        next = addRenderableWidget(Button.builder(Component.translatable("schematicbrowser.screen.next"),
-                b -> search(state.query().page() + 1)).bounds(MARGIN + 64, buttons, 60, ROW).build());
-        download = addRenderableWidget(Button.builder(Component.translatable("schematicbrowser.screen.download"),
-                b -> download(ExistingFile.STOP)).bounds(half + 4, buttons, 80, ROW).build());
-        place = addRenderableWidget(Button.builder(Component.translatable("schematicbrowser.screen.place"),
-                b -> place()).bounds(half + 88, buttons, 110, ROW).build());
-        keepBoth = addRenderableWidget(Button.builder(Component.translatable("schematicbrowser.screen.keep_both"),
-                b -> download(ExistingFile.KEEP_BOTH)).bounds(half + 4, buttons - ROW - 4, 80, ROW).build());
-        replace = addRenderableWidget(Button.builder(Component.translatable("schematicbrowser.screen.replace"),
-                b -> download(ExistingFile.REPLACE)).bounds(half + 88, buttons - ROW - 4, 80, ROW).build());
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
-                .bounds(width - MARGIN - 60, buttons, 60, ROW).build());
+        previous = addRenderableWidget(bounds(Button.builder(
+                Component.translatable("schematicbrowser.screen.previous"),
+                b -> search(state.query().page() - 1)), layout.widget(Widget.PREVIOUS)));
+        next = addRenderableWidget(bounds(Button.builder(Component.translatable("schematicbrowser.screen.next"),
+                b -> search(state.query().page() + 1)), layout.widget(Widget.NEXT)));
+        download = addRenderableWidget(bounds(Button.builder(
+                Component.translatable("schematicbrowser.screen.download"),
+                b -> download(ExistingFile.STOP)), layout.widget(Widget.DOWNLOAD)));
+        place = addRenderableWidget(bounds(Button.builder(Component.translatable("schematicbrowser.screen.place"),
+                b -> place()), layout.widget(Widget.PLACE)));
+        keepBoth = addRenderableWidget(bounds(Button.builder(
+                Component.translatable("schematicbrowser.screen.keep_both"),
+                b -> download(ExistingFile.KEEP_BOTH)), layout.widget(Widget.KEEP_BOTH)));
+        replace = addRenderableWidget(bounds(Button.builder(
+                Component.translatable("schematicbrowser.screen.replace"),
+                b -> download(ExistingFile.REPLACE)), layout.widget(Widget.REPLACE)));
+        addRenderableWidget(bounds(Button.builder(CommonComponents.GUI_DONE, b -> onClose()),
+                layout.widget(Widget.DONE)));
         setInitialFocus(searchBox);
         updateButtons();
         if (state.hasSource() && state.page().items().isEmpty() && !state.searching()) {
             search(0);
         }
+    }
+
+    private static Button bounds(Button.Builder builder, BrowserLayout.Rect rect) {
+        return builder.bounds(rect.x(), rect.y(), rect.width(), rect.height()).build();
+    }
+
+    /** The width of the widest text of a widget, for the layout. */
+    private int textWidth(Widget widget, List<String> categories) {
+        return switch (widget) {
+            case SEARCH_BOX, LIST -> 0;
+            case SEARCH -> font.width(Component.translatable("schematicbrowser.screen.search"));
+            case SORT -> {
+                int widest = 0;
+                for (Sort value : Sort.values()) {
+                    widest = Math.max(widest, font.width(CommonComponents.optionNameValue(
+                            Component.translatable("schematicbrowser.screen.sort"),
+                            Component.translatable(value.translationKey()))));
+                }
+                yield widest;
+            }
+            case CATEGORY -> {
+                int widest = 0;
+                for (String value : categories) {
+                    widest = Math.max(widest, font.width(CommonComponents.optionNameValue(
+                            Component.translatable("schematicbrowser.screen.category"), categoryName(value))));
+                }
+                yield widest;
+            }
+            case PREVIOUS -> font.width(Component.translatable("schematicbrowser.screen.previous"));
+            case NEXT -> font.width(Component.translatable("schematicbrowser.screen.next"));
+            case DOWNLOAD -> font.width(Component.translatable("schematicbrowser.screen.download"));
+            case PLACE -> font.width(Component.translatable("schematicbrowser.screen.place"));
+            case KEEP_BOTH -> font.width(Component.translatable("schematicbrowser.screen.keep_both"));
+            case REPLACE -> font.width(Component.translatable("schematicbrowser.screen.replace"));
+            case DONE -> font.width(CommonComponents.GUI_DONE);
+        };
     }
 
     private static Component categoryName(String category) {
@@ -233,9 +278,11 @@ public final class BrowserScreen extends Screen {
     }
 
     private void renderDetails(GuiGraphics graphics) {
-        int x = width / 2 + 4;
-        int y = 24 + ROW + 8;
-        int w = width - x - MARGIN;
+        BrowserLayout.Rect area = layout.details();
+        int x = area.x();
+        int y = area.y();
+        int w = area.width();
+        int bottom = area.bottom() - BrowserLayout.LINE;
         if (state.loadingDetails()) {
             graphics.drawString(font, Component.translatable("schematicbrowser.screen.loading"), x, y, GRAY);
             return;
@@ -255,14 +302,19 @@ public final class BrowserScreen extends Screen {
             lines.add(Component.translatable("schematicbrowser.screen.downloads", d.summary().downloads()));
         }
         d.license().ifPresent(l -> lines.add(Component.translatable("schematicbrowser.screen.license", l)));
+        if (y > bottom) {
+            return;
+        }
         graphics.drawString(font, font.plainSubstrByWidth(d.summary().name(), w), x, y, WHITE);
         y += 12;
         for (Component line : lines) {
-            graphics.drawString(font, line, x, y, GRAY);
+            if (y > bottom) {
+                return;
+            }
+            graphics.drawString(font, font.substrByWidth(line, w).getString(), x, y, GRAY);
             y += 10;
         }
         y += 4;
-        int bottom = height - 3 * ROW - 24;
         for (FormattedCharSequence line : font.split(Component.literal(d.description()), w)) {
             if (y > bottom) {
                 break;
@@ -273,8 +325,9 @@ public final class BrowserScreen extends Screen {
     }
 
     private void renderStatus(GuiGraphics graphics) {
-        int y = height - 2 * ROW - 8;
-        int x = MARGIN;
+        BrowserLayout.Rect area = layout.status();
+        int y = area.y();
+        int x = area.x();
         if (state.searching()) {
             graphics.drawString(font, Component.translatable("schematicbrowser.screen.loading"), x, y, GRAY);
         } else if (state.downloading()) {
@@ -286,9 +339,12 @@ public final class BrowserScreen extends Screen {
         } else if (state.message().isPresent()) {
             BrowserState.Message m = state.message().get();
             Component text = Component.translatable(m.key(), m.args().toArray());
-            for (FormattedCharSequence line : font.split(text, width / 2 - MARGIN - 4)) {
+            for (FormattedCharSequence line : font.split(text, area.width())) {
+                if (y + BrowserLayout.LINE > area.bottom()) {
+                    break;
+                }
                 graphics.drawString(font, line, x, y, m.error() ? RED : WHITE);
-                y += 10;
+                y += BrowserLayout.LINE;
             }
         } else if (state.hasSource()) {
             Component text = Component.translatable("schematicbrowser.screen.page", state.page().page() + 1);

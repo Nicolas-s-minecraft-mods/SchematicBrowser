@@ -15,7 +15,10 @@ NeoForge client mod: an in-game browser of building schematics. Search, filter a
 
 ## Sources
 
-The mod has one source: the public API of [MineMev](https://www.minemev.com), with the schematics of RedenMC, Choculaterie and MCodex. The player needs no account.
+The mod has two sources. The player needs no account.
+
+- The public API of [MineMev](https://www.minemev.com), with the schematics of RedenMC, Choculaterie and MCodex.
+- The buildings in the mods and in the data packs of [Modrinth](https://modrinth.com) that have an open license. The mod gives the pack, the author and the license of each building.
 
 The planned features are in the issues of the epic [#1](https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser/issues/1).
 
@@ -24,7 +27,7 @@ The planned features are in the issues of the epic [#1](https://github.com/Nicol
 - A screen to search the schematics of public sources, with the details of a schematic. The key B opens it.
 - A filter by site, and by the tags of the site.
 - A button that opens the page of the schematic on the web.
-- The pictures of the schematics, in the list and in the details.
+- The pictures of the schematics, in the list and in the details. The mod draws the pictures of the buildings of Modrinth.
 - A download button that puts the file in the schematics folder of Forgematica.
 - A button that loads the downloaded schematic in Forgematica as a placement.
 

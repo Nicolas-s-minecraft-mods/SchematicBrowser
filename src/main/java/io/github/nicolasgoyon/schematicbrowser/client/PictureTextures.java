@@ -4,11 +4,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import io.github.nicolasgoyon.schematicbrowser.SchematicBrowser;
-import io.github.nicolasgoyon.schematicbrowser.download.AllowedHosts;
 import io.github.nicolasgoyon.schematicbrowser.picture.Picture;
 import io.github.nicolasgoyon.schematicbrowser.picture.PictureCache;
-import io.github.nicolasgoyon.schematicbrowser.picture.PictureDecoder;
-import io.github.nicolasgoyon.schematicbrowser.picture.PictureFetcher;
 import java.io.IOException;
 import java.net.URI;
 import java.util.concurrent.CompletableFuture;
@@ -21,7 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 /**
- * The pictures of one source, as textures of the game.
+ * The pictures of the sources, as textures of the game.
  *
  * <p>Each picture has two textures: a large one for the details and a small one for the list. A worker thread gets
  * and decodes the picture. The client thread makes the textures.
@@ -48,10 +45,10 @@ final class PictureTextures {
     private record Textures(Texture large, Texture small) {
     }
 
-    PictureTextures(PictureFetcher fetcher, AllowedHosts hosts) {
+    PictureTextures(PictureLoader loader) {
         Minecraft minecraft = Minecraft.getInstance();
         this.cache = new PictureCache<>(CAPACITY,
-                uri -> CompletableFuture.supplyAsync(() -> load(fetcher, hosts, uri), Workers.PICTURES),
+                uri -> CompletableFuture.supplyAsync(() -> load(loader, uri), Workers.PICTURES),
                 decoded -> new Textures(register(decoded.large()), register(decoded.small())),
                 textures -> {
                     minecraft.getTextureManager().release(textures.large().id());
@@ -60,9 +57,9 @@ final class PictureTextures {
                 minecraft);
     }
 
-    private static Decoded load(PictureFetcher fetcher, AllowedHosts hosts, URI uri) {
+    private static Decoded load(PictureLoader loader, URI uri) {
         try {
-            Picture large = PictureDecoder.decode(fetcher.get(uri, hosts), LARGE_WIDTH, LARGE_HEIGHT);
+            Picture large = loader.load(uri, LARGE_WIDTH, LARGE_HEIGHT);
             return new Decoded(large, large.shrinkTo(SMALL_WIDTH, SMALL_HEIGHT));
         } catch (IOException e) {
             throw new CompletionException(e);

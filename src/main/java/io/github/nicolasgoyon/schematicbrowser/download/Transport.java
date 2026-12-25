@@ -11,6 +11,8 @@ import java.util.OptionalLong;
 /**
  * Sends a GET request and gives the answer. The transport does not follow the redirects.
  *
+ * <p>For a URI with a {@link FilePart}, the request asks for the bytes of the part only.
+ *
  * <p>{@link HttpTransport} uses the network. The tests use a transport with recorded answers.
  */
 public interface Transport {

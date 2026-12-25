@@ -7,9 +7,17 @@ NeoForge client mod: an in-game browser of building schematics. Search, filter a
 ![NeoForge](https://img.shields.io/badge/NeoForge-26.1.2-E68C37)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-## State
+## Installation
 
-The mod is in development. It has no release. It has the browser screen, the download, the link to Forgematica and one source: the public API of [MineMev](https://www.minemev.com), with the schematics of RedenMC, Choculaterie and MCodex. The features are in the issues of the epic [#1](https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser/issues/1).
+1. Install Minecraft 26.1.2 with NeoForge 26.1.2.130 or later.
+2. Put the jar of the [latest release](https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser/releases/latest) in the `mods` folder of the client.
+3. To see the schematics in the world, also install [Forgematica](https://modrinth.com/mod/forgematica) 0.5.1 and [MaFgLib](https://modrinth.com/mod/mafglib) 0.5.7. Forgematica is optional.
+
+## Sources
+
+The mod has one source: the public API of [MineMev](https://www.minemev.com), with the schematics of RedenMC, Choculaterie and MCodex. The player needs no account.
+
+The planned features are in the issues of the epic [#1](https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser/issues/1).
 
 ## Features
 

@@ -4,7 +4,7 @@ Schematic Browser is a client mod for Minecraft 26.1.2 (NeoForge). It is an in-g
 
 ## State
 
-The project has the build, the CI and the conventions. The mod has the browser screen, the download logic, the source client, the source MineMev and the link to Forgematica. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
+The mod has the browser screen, the download logic, the source client, the source MineMev and the link to Forgematica. Each rule that is not in the code yet has the mark **planned** and the number of its issue.
 
 ## Side
 

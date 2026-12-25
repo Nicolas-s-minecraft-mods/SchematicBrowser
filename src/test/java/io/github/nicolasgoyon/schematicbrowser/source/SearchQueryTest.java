@@ -18,11 +18,11 @@ class SearchQueryTest {
     @Test
     void refusesBadPages() {
         assertThrows(IllegalArgumentException.class,
-                () -> new SearchQuery("", Optional.empty(), Optional.empty(), Sort.NAME, -1, 10));
+                () -> new SearchQuery("", Optional.empty(), Optional.empty(), Optional.empty(), Sort.NAME, -1, 10));
         assertThrows(IllegalArgumentException.class,
-                () -> new SearchQuery("", Optional.empty(), Optional.empty(), Sort.NAME, 0, 0));
+                () -> new SearchQuery("", Optional.empty(), Optional.empty(), Optional.empty(), Sort.NAME, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> new SearchQuery(
-                "", Optional.empty(), Optional.empty(), Sort.NAME, 0, SearchQuery.MAX_PAGE_SIZE + 1));
+                "", Optional.empty(), Optional.empty(), Optional.empty(), Sort.NAME, 0, SearchQuery.MAX_PAGE_SIZE + 1));
     }
 
     @Test

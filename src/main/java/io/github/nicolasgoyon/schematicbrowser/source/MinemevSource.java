@@ -9,6 +9,10 @@ import io.github.nicolasgoyon.schematicbrowser.download.Transport;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,10 +41,29 @@ public final class MinemevSource implements SchematicSource {
     private static final AllowedHosts HOSTS = AllowedHosts.of(Set.of(
             "minemev.com", "redenmc.com", "choculaterie.com", "mcodex.org"));
 
-    /** The buildings, then the top categories of MineMev. The names are the tag keys of the site. */
-    private static final List<String> CATEGORIES = List.of(
-            "buildings", "resource-farming", "mob-farming", "storage-tech", "redstone-tech", "slimestone",
-            "tnt-tech", "item-transport", "micellaneous");
+    /** The URI of the tree of the tags, with the number of posts of each tag. */
+    static final String TAG_TREE = "https://www.minemev.com/api/tags?tree=1";
+
+    /** The base URI of the page of a post. */
+    static final String PAGE = "https://www.minemev.com/p/";
+
+    /** The number of posts in a request for the tags of a site. */
+    static final int TAG_PAGE_SIZE = 100;
+
+    /** The maximum number of requests with posts for the tags of a site. */
+    static final int TAG_PAGES = 3;
+
+    private static final List<Site> SITES = List.of(new Site("minemev", "MineMev"), new Site("redenmc", "RedenMC"),
+            new Site("choculaterie", "Choculaterie"), new Site("MCodex", "MCodex"));
+
+    /** The site of the posts with the vendor LitematicaGen, which the API gives with the posts of RedenMC. */
+    private static final Map<String, String> VENDOR_SITES = Map.of("LitematicaGen", "redenmc");
+
+    /**
+     * The tag of the buildings. MineMev names it "Decorations", but the tag also contains the houses, the bridges and
+     * the towers. The mod gives it a clear name and puts it first.
+     */
+    static final Tag BUILDINGS = new Tag("decorations", "Buildings", Map.of("en", "Buildings", "fr", "Bâtiments"));
 
     private static final Map<Sort, String> SORTS = Map.of(
             Sort.NEWEST, "newest",
@@ -69,8 +92,8 @@ public final class MinemevSource implements SchematicSource {
     }
 
     @Override
-    public List<String> categories() {
-        return CATEGORIES;
+    public List<Site> sites() {
+        return SITES;
     }
 
     @Override
@@ -100,13 +123,15 @@ public final class MinemevSource implements SchematicSource {
 
     /** Makes the URI of a search. The pages of the API start at 1. */
     static String searchUri(SearchQuery query) {
-        StringBuilder uri = new StringBuilder(API).append("search?page=").append(query.page() + 1)
+        StringBuilder uri = new StringBuilder(API).append("search");
+        query.site().ifPresent(site -> uri.append('/').append(encode(site)).append('/'));
+        uri.append("?page=").append(query.page() + 1)
                 .append("&pagesize=").append(query.pageSize())
                 .append("&sort=").append(SORTS.get(query.sort()));
         if (!query.text().isEmpty()) {
             uri.append("&search=").append(encode(query.text()));
         }
-        query.category().ifPresent(tag -> uri.append("&tag=").append(encode(tag)));
+        query.tag().ifPresent(tag -> uri.append("&tag=").append(encode(tag)));
         query.gameVersion().ifPresent(version -> uri.append("&versions=").append(encode(version)));
         return uri.toString();
     }
@@ -134,8 +159,8 @@ public final class MinemevSource implements SchematicSource {
                 SourceException.Cause.NO_FILE, "No file in a supported format: " + schematicId));
         String author = text(answer, "creators");
         SchematicSummary withAuthor = author.isEmpty() ? summary : new SchematicSummary(summary.sourceId(),
-                summary.id(), summary.name(), author, summary.thumbnail(), summary.tags(), summary.gameVersion(),
-                summary.downloads());
+                summary.id(), summary.name(), author, summary.thumbnail(), summary.tags(), summary.site(), summary.page(),
+                summary.gameVersion(), summary.downloads());
         return new SchematicDetails(withAuthor, text(answer, "description"), uris(answer, "images"),
                 Optional.empty(), Map.of(), Optional.empty(), file.uri(), file.format());
     }
@@ -173,7 +198,133 @@ public final class MinemevSource implements SchematicSource {
         Optional<String> version = versions.isEmpty() ? Optional.empty() : Optional.of(versions.getLast());
         long downloads = post.has("downloads") ? number(post, "downloads") : -1;
         return Optional.of(new SchematicSummary(ID, site + "/" + id, name, text(post, "User"), thumbnail,
-                texts(post, "tags"), version, downloads));
+                tags(post), siteOf(site), Optional.of(page(post, site, id)), version, downloads));
+    }
+
+    private static Optional<Site> siteOf(String vendor) {
+        String id = VENDOR_SITES.getOrDefault(vendor, vendor);
+        return SITES.stream().filter(site -> site.id().equals(id)).findFirst();
+    }
+
+    /** Gives the page of a post on its own site, or its page on MineMev when the API does not give the first one. */
+    private static URI page(JsonObject post, String vendor, String id) {
+        return parseUri(text(post, "url_redirect")).filter(HOSTS::allows)
+                .orElseGet(() -> URI.create(PAGE + encode(vendor) + "/" + encode(id) + "/"));
+    }
+
+    /** Gives the tags of a post. */
+    private static List<Tag> tags(JsonObject post) {
+        List<Tag> result = new ArrayList<>();
+        for (JsonObject tag : objects(post, "tag_details")) {
+            tag(tag).filter(t -> !result.contains(t)).ifPresent(result::add);
+        }
+        if (result.isEmpty()) {
+            for (String id : texts(post, "tags")) {
+                result.add(new Tag(id, id, Map.of()));
+            }
+        }
+        return result;
+    }
+
+    private static Optional<Tag> tag(JsonObject object) {
+        String id = text(object, "name");
+        if (id.isEmpty()) {
+            return Optional.empty();
+        }
+        if (id.equals(BUILDINGS.id())) {
+            return Optional.of(BUILDINGS);
+        }
+        Map<String, String> names = new HashMap<>();
+        JsonElement translations = object.get("translations");
+        if (translations != null && translations.isJsonObject()) {
+            for (String language : translations.getAsJsonObject().keySet()) {
+                String name = text(translations.getAsJsonObject(), language);
+                if (!name.isEmpty()) {
+                    names.put(language, name);
+                }
+            }
+        }
+        String name = text(object, "display_name");
+        return Optional.of(new Tag(id, name.isEmpty() ? id : name, names));
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>MineMev has no list of the tags of one site. For a site, the source reads the tags of its most downloaded
+     * posts, and adds the parents of these tags.
+     */
+    @Override
+    public List<Tag> tags(Optional<String> siteId) throws SourceException {
+        JsonElement tree = fetcher.get(URI.create(TAG_TREE));
+        if (!tree.isJsonArray()) {
+            throw new SourceException(SourceException.Cause.BAD_ANSWER, "Bad tag tree");
+        }
+        Map<Tag, Integer> counts = new LinkedHashMap<>();
+        Map<Tag, Tag> parents = new HashMap<>();
+        readTree(tree.getAsJsonArray(), Optional.empty(), counts, parents);
+        if (siteId.isPresent()) {
+            counts = countTags(siteId.get(), parents);
+        }
+        Comparator<Map.Entry<Tag, Integer>> order =
+                Comparator.comparing((Map.Entry<Tag, Integer> entry) -> !entry.getKey().equals(BUILDINGS))
+                        .thenComparing(Map.Entry.<Tag, Integer>comparingByValue().reversed());
+        return counts.entrySet().stream().filter(entry -> entry.getValue() > 0).sorted(order).map(Map.Entry::getKey)
+                .toList();
+    }
+
+    /** Reads the tags of the tree with their number of posts. An alias is not a tag for the player. */
+    private static void readTree(
+            JsonArray tree, Optional<Tag> parent, Map<Tag, Integer> counts, Map<Tag, Tag> parents) {
+        for (JsonObject object : objects(tree)) {
+            Optional<Tag> tag = tag(object);
+            boolean alias = object.has("alias_of") && !object.get("alias_of").isJsonNull();
+            if (tag.isEmpty() || alias) {
+                continue;
+            }
+            counts.putIfAbsent(tag.get(), number(object, "amount"));
+            parent.ifPresent(p -> parents.putIfAbsent(tag.get(), p));
+            if (object.has("children") && object.get("children").isJsonArray()) {
+                readTree(object.getAsJsonArray("children"), tag, counts, parents);
+            }
+        }
+    }
+
+    /** Counts the tags and the parents of the tags in the most downloaded posts of a site. */
+    private Map<Tag, Integer> countTags(String siteId, Map<Tag, Tag> parents) throws SourceException {
+        Map<Tag, Integer> counts = new LinkedHashMap<>();
+        for (int page = 1; page <= TAG_PAGES; page++) {
+            JsonObject answer = object(fetcher.get(URI.create(API + "search/" + encode(siteId) + "/?page=" + page
+                    + "&pagesize=" + TAG_PAGE_SIZE + "&sort=downloads")));
+            for (JsonObject post : objects(answer, "posts")) {
+                Set<Tag> all = new LinkedHashSet<>();
+                for (Tag tag : tags(post)) {
+                    // The method add gives false for a tag that is in the set, thus a loop in the tree has an end.
+                    for (Tag t = tag; t != null && all.add(t); t = parents.get(t)) {
+                        counts.merge(t, 1, Integer::sum);
+                    }
+                }
+            }
+            if (page >= number(answer, "total_pages")) {
+                break;
+            }
+        }
+        return counts;
+    }
+
+    private static List<JsonObject> objects(JsonObject object, String field) {
+        JsonElement value = object.get(field);
+        return value != null && value.isJsonArray() ? objects(value.getAsJsonArray()) : List.of();
+    }
+
+    private static List<JsonObject> objects(JsonArray array) {
+        List<JsonObject> result = new ArrayList<>();
+        for (JsonElement element : array) {
+            if (element.isJsonObject()) {
+                result.add(element.getAsJsonObject());
+            }
+        }
+        return result;
     }
 
     private static JsonObject object(JsonElement element) throws SourceException {

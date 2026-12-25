@@ -1,6 +1,8 @@
 package io.github.nicolasgoyon.schematicbrowser.source;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
@@ -25,6 +27,7 @@ public final class SourceClient {
     private final RequestGate gate;
     private final ResultCache<SearchQuery, SearchPage> searches;
     private final ResultCache<String, SchematicDetails> details;
+    private final ResultCache<Optional<String>, List<Tag>> tags;
 
     public SourceClient(SchematicSource source, Executor executor) {
         this(source, executor, System::nanoTime, nanos -> TimeUnit.NANOSECONDS.sleep(nanos));
@@ -37,6 +40,7 @@ public final class SourceClient {
                 TimeUnit.MILLISECONDS.toNanos(source.minRequestIntervalMillis()), nanoClock, sleeper);
         this.searches = new ResultCache<>(CACHE_SIZE, CACHE_TIME.toNanos(), nanoClock);
         this.details = new ResultCache<>(CACHE_SIZE, CACHE_TIME.toNanos(), nanoClock);
+        this.tags = new ResultCache<>(CACHE_SIZE, CACHE_TIME.toNanos(), nanoClock);
     }
 
     /** Gives the source. */
@@ -76,6 +80,24 @@ public final class SourceClient {
             gate.await();
             SchematicDetails result = source.details(schematicId);
             details.put(schematicId, result);
+            return result;
+        });
+    }
+
+    /**
+     * Gives the tags of a site, or of all the sites.
+     *
+     * @return the tags. On a failure, the future fails with a {@link SourceException}.
+     */
+    public CompletableFuture<List<Tag>> tags(Optional<String> siteId) {
+        return run(() -> {
+            var cached = tags.get(siteId);
+            if (cached.isPresent()) {
+                return cached.get();
+            }
+            gate.await();
+            List<Tag> result = source.tags(siteId);
+            tags.put(siteId, result);
             return result;
         });
     }

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -39,6 +40,14 @@ class SourceClientTest {
         client.details("1").get();
         assertEquals(1, source.searches.get());
         assertEquals(1, source.detailRequests.get());
+    }
+
+    @Test
+    void keepsTheTagsOfEachSiteInTheCache() throws Exception {
+        assertEquals("houses-all", client.tags(Optional.empty()).get().get(0).id());
+        assertEquals("houses-a", client.tags(Optional.of("a")).get().get(0).id());
+        assertEquals("houses-a", client.tags(Optional.of("a")).get().get(0).id());
+        assertEquals(2, source.tagRequests.get());
     }
 
     @Test

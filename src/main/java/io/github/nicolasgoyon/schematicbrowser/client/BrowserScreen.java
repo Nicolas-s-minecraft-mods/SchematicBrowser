@@ -8,9 +8,11 @@ import io.github.nicolasgoyon.schematicbrowser.download.ExistingFile;
 import io.github.nicolasgoyon.schematicbrowser.source.SchematicDetails;
 import io.github.nicolasgoyon.schematicbrowser.source.SchematicSummary;
 import io.github.nicolasgoyon.schematicbrowser.source.SearchQuery;
+import io.github.nicolasgoyon.schematicbrowser.source.Site;
 import io.github.nicolasgoyon.schematicbrowser.source.Sort;
 import io.github.nicolasgoyon.schematicbrowser.source.SourceClient;
 import io.github.nicolasgoyon.schematicbrowser.source.SourceException;
+import io.github.nicolasgoyon.schematicbrowser.source.Tag;
 import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -24,6 +26,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -43,6 +46,8 @@ public final class BrowserScreen extends Screen {
     private static final int GRAY = 0xFFA0A0A0;
     private static final int RED = 0xFFFF5555;
     private static final int SHADE = 0xC0000000;
+    private static final int BLUE = 0xFF8CC8FF;
+    private static final int MAX_TAG_LINES = 3;
 
     @Nullable
     private final Screen parent;
@@ -50,8 +55,15 @@ public final class BrowserScreen extends Screen {
     private final Optional<SourceClient> client;
     private final Optional<PictureTextures> pictures;
     private final BrowserState state;
-    private String category = "";
+    private Optional<Site> site = Optional.empty();
+    private Optional<Tag> tag = Optional.empty();
     private Sort sort = Sort.POPULAR;
+
+    /** The tags on the screen. The render method fills the list, and a click reads it. */
+    private final List<TagText> tagTexts = new ArrayList<>();
+
+    private record TagText(Tag tag, BrowserLayout.Rect area) {
+    }
 
     private BrowserLayout layout;
     private EditBox searchBox;
@@ -60,6 +72,7 @@ public final class BrowserScreen extends Screen {
     private Button next;
     private Button download;
     private Button place;
+    private Button website;
     private Button keepBoth;
     private Button replace;
 
@@ -75,10 +88,7 @@ public final class BrowserScreen extends Screen {
 
     @Override
     protected void init() {
-        List<String> categories = new ArrayList<>();
-        categories.add("");
-        client.ifPresent(c -> categories.addAll(c.source().categories()));
-        BrowserLayout layout = BrowserLayout.of(width, height, widget -> textWidth(widget, categories));
+        BrowserLayout layout = BrowserLayout.of(width, height, this::textWidth);
         this.layout = layout;
 
         String text = searchBox == null ? "" : searchBox.getValue();
@@ -100,16 +110,10 @@ public final class BrowserScreen extends Screen {
                             sort = value;
                             search(0);
                         }));
-        BrowserLayout.Rect categoryRect = layout.widget(Widget.CATEGORY);
-        addRenderableWidget(CycleButton.<String>builder(
-                BrowserScreen::categoryName, categories.contains(category) ? category : "")
-                .withValues(categories)
-                .create(categoryRect.x(), categoryRect.y(), categoryRect.width(), categoryRect.height(),
-                        Component.translatable("schematicbrowser.screen.category"),
-                        (button, value) -> {
-                            category = value;
-                            search(0);
-                        }));
+        Button filter = addRenderableWidget(bounds(Button.builder(filterText(),
+                b -> client.ifPresent(c -> minecraft.setScreen(new FilterScreen(this, c, site, tag)))),
+                layout.widget(Widget.FILTER)));
+        filter.active = client.isPresent();
 
         BrowserLayout.Rect listRect = layout.widget(Widget.LIST);
         list = new ResultList(minecraft, listRect.x(), listRect.y(), listRect.width(), listRect.height(),
@@ -133,6 +137,10 @@ public final class BrowserScreen extends Screen {
         replace = addRenderableWidget(bounds(Button.builder(
                 Component.translatable("schematicbrowser.screen.replace"),
                 b -> download(ExistingFile.REPLACE)), layout.widget(Widget.REPLACE)));
+        website = addRenderableWidget(bounds(Button.builder(
+                Component.translatable("schematicbrowser.screen.website"),
+                b -> page().ifPresent(uri -> ConfirmLinkScreen.confirmLinkNow(this, uri, true))),
+                layout.widget(Widget.WEBSITE)));
         addRenderableWidget(bounds(Button.builder(CommonComponents.GUI_DONE, b -> onClose()),
                 layout.widget(Widget.DONE)));
         setInitialFocus(searchBox);
@@ -147,7 +155,7 @@ public final class BrowserScreen extends Screen {
     }
 
     /** The width of the widest text of a widget, for the layout. */
-    private int textWidth(Widget widget, List<String> categories) {
+    private int textWidth(Widget widget) {
         return switch (widget) {
             case SEARCH_BOX, LIST -> 0;
             case SEARCH -> font.width(Component.translatable("schematicbrowser.screen.search"));
@@ -160,35 +168,59 @@ public final class BrowserScreen extends Screen {
                 }
                 yield widest;
             }
-            case CATEGORY -> {
-                int widest = 0;
-                for (String value : categories) {
-                    widest = Math.max(widest, font.width(CommonComponents.optionNameValue(
-                            Component.translatable("schematicbrowser.screen.category"), categoryName(value))));
-                }
-                yield widest;
-            }
+            case FILTER -> font.width(CommonComponents.optionNameValue(
+                    Component.translatable("schematicbrowser.screen.filter"),
+                    Component.translatable("schematicbrowser.screen.no_filter")));
             case PREVIOUS -> font.width(Component.translatable("schematicbrowser.screen.previous"));
             case NEXT -> font.width(Component.translatable("schematicbrowser.screen.next"));
             case DOWNLOAD -> font.width(Component.translatable("schematicbrowser.screen.download"));
             case PLACE -> font.width(Component.translatable("schematicbrowser.screen.place"));
             case KEEP_BOTH -> font.width(Component.translatable("schematicbrowser.screen.keep_both"));
             case REPLACE -> font.width(Component.translatable("schematicbrowser.screen.replace"));
+            case WEBSITE -> font.width(Component.translatable("schematicbrowser.screen.website"));
             case DONE -> font.width(CommonComponents.GUI_DONE);
         };
     }
 
-    private static Component categoryName(String category) {
-        return category.isEmpty()
-                ? Component.translatable("schematicbrowser.screen.all_categories")
-                : Component.literal(category);
+    /** The text of the filter button: the site and the tag. The button scrolls a text that is too long. */
+    private Component filterText() {
+        List<String> parts = new ArrayList<>();
+        site.ifPresent(s -> parts.add(s.name()));
+        tag.ifPresent(t -> parts.add(t.name(minecraft.getLanguageManager().getSelected())));
+        return CommonComponents.optionNameValue(Component.translatable("schematicbrowser.screen.filter"),
+                parts.isEmpty()
+                        ? Component.translatable("schematicbrowser.screen.no_filter")
+                        : Component.literal(String.join(", ", parts)));
+    }
+
+    /** Shows the results of a site and a tag. The filter screen and the tags of the details call this method. */
+    void filter(Optional<Site> newSite, Optional<Tag> newTag) {
+        site = newSite;
+        tag = newTag;
+        rebuildWidgets();
+        search(0);
+    }
+
+    /** The author of a schematic, with the site when the source gives it. */
+    static Component author(SchematicSummary summary) {
+        return summary.site().isPresent()
+                ? Component.translatable("schematicbrowser.screen.by_on", summary.author(), summary.site().get().name())
+                : Component.translatable("schematicbrowser.screen.by", summary.author());
+    }
+
+    /** The web page of the selected schematic. */
+    private Optional<URI> page() {
+        return state.selected().flatMap(SchematicSummary::page);
     }
 
     private void updateButtons() {
         previous.active = state.hasPrevious();
         next.active = state.hasNext();
         download.active = state.canDownload();
+        website.active = page().isPresent();
         place.active = state.canPlace() && minecraft != null && minecraft.player != null;
+        download.visible = !state.conflict();
+        place.visible = !state.conflict();
         keepBoth.visible = state.conflict();
         replace.visible = state.conflict();
     }
@@ -198,7 +230,7 @@ public final class BrowserScreen extends Screen {
             return;
         }
         SearchQuery query = new SearchQuery(searchBox.getValue(),
-                category.isEmpty() ? Optional.empty() : Optional.of(category), Optional.empty(), sort, page,
+                site.map(Site::id), tag.map(Tag::id), Optional.empty(), sort, page,
                 SearchQuery.DEFAULT_PAGE_SIZE);
         int ticket = state.beginSearch(query);
         list.show(List.of());
@@ -281,6 +313,12 @@ public final class BrowserScreen extends Screen {
             state.nextPicture();
             return true;
         }
+        for (TagText text : tagTexts) {
+            if (text.area().contains(event.x(), event.y())) {
+                filter(site, Optional.of(text.tag()));
+                return true;
+            }
+        }
         return super.mouseClicked(event, doubleClick);
     }
 
@@ -302,11 +340,38 @@ public final class BrowserScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         graphics.centeredText(font, title, width / 2, 8, WHITE);
-        renderDetails(graphics);
+        renderDetails(graphics, mouseX, mouseY);
         renderStatus(graphics);
     }
 
-    private void renderDetails(GuiGraphicsExtractor graphics) {
+    /** Draws the tags on one line or more. Gives the top side of the next text. */
+    private int renderTags(GuiGraphicsExtractor graphics, List<Tag> tags, BrowserLayout.Rect area, int top,
+            int maxLines, int mouseX, int mouseY) {
+        String language = minecraft.getLanguageManager().getSelected();
+        int x = area.x();
+        int y = top;
+        int line = 1;
+        for (Tag t : tags) {
+            String name = font.plainSubstrByWidth("#" + t.name(language), area.width());
+            int w = font.width(name);
+            if (x > area.x() && x + w > area.right()) {
+                if (line == maxLines) {
+                    break;
+                }
+                line++;
+                x = area.x();
+                y += BrowserLayout.LINE;
+            }
+            BrowserLayout.Rect rect = new BrowserLayout.Rect(x, y, w, BrowserLayout.LINE);
+            tagTexts.add(new TagText(t, rect));
+            graphics.text(font, name, x, y, rect.contains(mouseX, mouseY) ? WHITE : BLUE);
+            x += w + 6;
+        }
+        return tags.isEmpty() ? top : y + BrowserLayout.LINE;
+    }
+
+    private void renderDetails(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        tagTexts.clear();
         boolean hasPicture = !state.pictures().isEmpty();
         if (hasPicture) {
             layout.picture().ifPresent(area -> renderPicture(graphics, area));
@@ -327,25 +392,39 @@ public final class BrowserScreen extends Screen {
             return;
         }
         SchematicDetails d = state.details().get();
-        List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("schematicbrowser.screen.by", d.summary().author()));
-        d.size().ifPresent(s -> lines.add(Component.translatable("schematicbrowser.screen.size", s.x(), s.y(), s.z())));
-        d.summary().gameVersion().ifPresent(v -> lines.add(Component.translatable("schematicbrowser.screen.version", v)));
-        if (d.summary().downloads() >= 0) {
-            lines.add(Component.translatable("schematicbrowser.screen.downloads", d.summary().downloads()));
-        }
-        d.license().ifPresent(l -> lines.add(Component.translatable("schematicbrowser.screen.license", l)));
         if (y > bottom) {
             return;
         }
         graphics.text(font, font.plainSubstrByWidth(d.summary().name(), w), x, y, WHITE);
         y += 12;
+        if (y > bottom) {
+            return;
+        }
+        graphics.text(font, font.substrByWidth(author(d.summary()), w).getString(), x, y, GRAY);
+        y += BrowserLayout.LINE;
+        if (y > bottom) {
+            return;
+        }
+        int freeLines = (bottom - y) / BrowserLayout.LINE;
+        y = renderTags(graphics, d.summary().tags(), area, y, Math.clamp(freeLines, 1, MAX_TAG_LINES), mouseX, mouseY);
+        List<Component> lines = new ArrayList<>();
+        List<String> facts = new ArrayList<>();
+        d.summary().gameVersion().ifPresent(
+                v -> facts.add(Component.translatable("schematicbrowser.screen.version", v).getString()));
+        if (d.summary().downloads() >= 0) {
+            facts.add(Component.translatable("schematicbrowser.screen.downloads", d.summary().downloads()).getString());
+        }
+        if (!facts.isEmpty()) {
+            lines.add(Component.literal(String.join(", ", facts)));
+        }
+        d.size().ifPresent(s -> lines.add(Component.translatable("schematicbrowser.screen.size", s.x(), s.y(), s.z())));
+        d.license().ifPresent(l -> lines.add(Component.translatable("schematicbrowser.screen.license", l)));
         for (Component line : lines) {
             if (y > bottom) {
                 return;
             }
             graphics.text(font, font.substrByWidth(line, w).getString(), x, y, GRAY);
-            y += 10;
+            y += BrowserLayout.LINE;
         }
         y += 4;
         for (FormattedCharSequence line : font.split(Component.literal(d.description()), w)) {

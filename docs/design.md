@@ -21,9 +21,12 @@ The game texts are in English (`en_us`) and in French (`fr_fr`). The build fails
 The browser screen is in the package `client`.
 
 - The key B opens the screen. The player can change the key in the controls (category "Schematic Browser"). The button "Config" of the mod in the mod list also opens the screen.
-- The top row has the search field, the button "Search", the order and the category. The key Enter in the search field starts the search.
-- The list at the left shows the results of one page: the picture, the name and the author. The buttons "< Page" and "Page >" change the page.
-- A click on a result shows its details at the right: pictures, name, author, size, Minecraft version, downloads, license and description.
+- The top row has the search field, the button "Search", the order and the filter. The key Enter in the search field starts the search.
+- The list at the left shows the results of one page: the picture, the name, the author and the site. The buttons "< Page" and "Page >" change the page.
+- A click on a result shows its details at the right: pictures, name, author, site, tags, size, Minecraft version, downloads, license and description.
+- The button "Filter" opens a screen with the sites and the tags. The list shows the tags of the selected site. A text field finds a tag. A click on a tag shows the results. The button "Done" shows the results of the site. A new site removes the selected tag.
+- A click on a tag in the details shows the results with this tag, in the selected site.
+- The button "Website" opens the page of the schematic in the web browser. The game shows the address and asks the player first.
 - The button "Download" downloads the file of the selected schematic. The status line shows the progress in percent, or in KiB when the server does not give the length.
 - When the file exists, the screen asks the player: "Keep both" or "Replace".
 - The button "Load in Forgematica" loads the downloaded file as a placement at the player. The button is active only in a world.
@@ -32,14 +35,14 @@ The browser screen is in the package `client`.
 - The requests and the downloads run on worker threads. The screen gets their results on the client thread.
 - The details show one picture above the text. With more than one picture, a click on the picture shows the next picture, and its number is at the bottom right. When the space is too small, the screen shows no picture in the details.
 - The class `BrowserLayout` gives the positions of the widgets and of the text areas for each screen size, from 320x240 scaled. Each button gets the width of its text, with a minimum width.
-- The action buttons are at the bottom right. "Done" is at the right of the bottom row. "Download" and "Load in Forgematica" are on the same row or above it. "Keep both" and "Replace" are on the row above them. When the buttons of a row do not fit in the column, they go on more rows.
-- On a narrow screen, the order and the category go on two rows. The details text uses the space between the filters and the action buttons.
+- The action buttons are at the bottom right. "Done" is at the right of the bottom row, with "Website" when the space is sufficient. "Download" and "Load in Forgematica" are on the same row or above it. "Keep both" and "Replace" take their places while the screen asks the question. When the buttons of a row do not fit in the column, they go on more rows.
+- On a narrow screen, the order and the filter go on two rows. The details text uses the space between the filters and the action buttons.
 
 ## Sources
 
 The source logic is in the package `source`.
 
-- A source is a site with schematics. It searches, filters (text, category, game version, order) and gives pages of results. It also gives the details of one schematic: name, author, size, materials, pictures, license and the URI of the file.
+- A source is a site with schematics. It searches, filters (text, site, tag, game version, order) and gives pages of results. It also gives the details of one schematic: name, author, site, tags, web page, size, materials, pictures, license and the URI of the file.
 - The mod enables a source only when the site gives a documented public API, or states that it allows automated access. The comment on issue #2 gives the status of each site.
 - The requests of a source run on a worker thread, never on the render thread.
 - A source has a minimum time between two requests. The client waits for this time before each request.
@@ -55,8 +58,13 @@ The class `MinemevSource` uses the public API v2 of MineMev (`https://www.mineme
 
 - The API also gives the posts of the sites that MineMev connects: RedenMC, Choculaterie and MCodex. The results of a search mix the posts of these sites.
 - The id of a schematic is `<site>/<post id>`, for example `redenmc/4gt52k1071ksolotiters`.
+- A search in one site uses the path `search/<site>/`.
 - A search sends `search?page=&pagesize=&sort=&search=&tag=&versions=`. The order "Most downloaded" sends `sort=downloads`. MineMev has no order by name: the order "Name" sends `sort=newest`.
-- The categories are the tag `buildings` and the top tags of MineMev: `resource-farming`, `mob-farming`, `storage-tech`, `redstone-tech`, `slimestone`, `tnt-tech`, `item-transport` and `micellaneous`.
+- The tags come from the tree `https://www.minemev.com/api/tags?tree=1`, with their French and English names. The tags with the most posts are first. The screen shows no alias.
+- MineMev names the tag of the buildings "Decorations". The mod names it "Buildings" and puts it first.
+- MineMev has no list of the tags of one site. For a site, the mod reads the 300 most downloaded posts at most, and adds the parents of their tags. Thus a rare tag can be missing.
+- The page of a schematic is the field `url_redirect` when its host is allowed. Else, it is the page of the post on MineMev: `https://www.minemev.com/p/<site>/<post id>/`.
+- The posts with the vendor `LitematicaGen` are in the site RedenMC.
 - The details send two requests: `details/<site>/<id>/` and `files/<site>/<id>/`. The file is the first file with the type `litematic`, `schem` or `nbt`. With no such file, the screen shows an error.
 - The author in the details is the field `creators`. MineMev gives no size, no materials and no license.
 - The allowed hosts are `minemev.com`, `redenmc.com`, `choculaterie.com` and `mcodex.org`, with their subdomains. The files of the connected sites are on these hosts.

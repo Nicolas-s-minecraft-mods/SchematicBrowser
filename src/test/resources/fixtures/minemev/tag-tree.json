@@ -1,0 +1,634 @@
+[
+ {
+  "id": 105,
+  "name": "redstone",
+  "display_name": "Redstone",
+  "translations": {
+   "en": "Redstone",
+   "fr": "Redstone"
+  },
+  "amount": 306,
+  "alias_of": 486,
+  "children": []
+ },
+ {
+  "id": 133,
+  "name": "storage-tech",
+  "display_name": "Storage Tech",
+  "translations": {
+   "en": "Storage Tech",
+   "fr": "Technologie de stockage"
+  },
+  "amount": 337,
+  "alias_of": null,
+  "children": [
+   {
+    "id": 137,
+    "name": "chest-hall",
+    "display_name": "Chest Hall",
+    "translations": {
+     "en": "Chest Hall",
+     "fr": "Salle de coffres"
+    },
+    "amount": 1,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 144,
+    "name": "item-sorting",
+    "display_name": "Item Sorting",
+    "translations": {
+     "en": "Item Sorting",
+     "fr": "Tri d'objets"
+    },
+    "amount": 22,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 146,
+    "name": "encoded-tech",
+    "display_name": "Encoded Tech",
+    "translations": {
+     "en": "Encoded Tech",
+     "fr": "Technologie encodée"
+    },
+    "amount": 14,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 147,
+    "name": "bulk-storage",
+    "display_name": "Bulk Storage",
+    "translations": {
+     "en": "Bulk Storage",
+     "fr": "Stockage en vrac"
+    },
+    "amount": 53,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 148,
+    "name": "storage-input",
+    "display_name": "Storage Input",
+    "translations": {
+     "en": "Storage Input",
+     "fr": "Entrée de stockage"
+    },
+    "amount": 12,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 149,
+    "name": "storage-peripherals",
+    "display_name": "Storage Peripherals",
+    "translations": {
+     "en": "Storage Peripherals",
+     "fr": "Périphériques de stockage"
+    },
+    "amount": 14,
+    "alias_of": null,
+    "children": [
+     {
+      "id": 689,
+      "name": "storage-display",
+      "display_name": "Storage Display",
+      "translations": {
+       "en": "Storage Display",
+       "fr": "Affichage de stockage"
+      },
+      "amount": 8,
+      "alias_of": null,
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": 177,
+    "name": "storage-system",
+    "display_name": "Storage System",
+    "translations": {
+     "en": "Storage System",
+     "fr": "Système de stockage"
+    },
+    "amount": 32,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 186,
+    "name": "dig-sort",
+    "display_name": "Dig Sort",
+    "translations": {
+     "en": "Dig Sort",
+     "fr": "Dig sort"
+    },
+    "amount": 3,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 512,
+    "name": "slice",
+    "display_name": "Slice",
+    "translations": {
+     "en": "Slice",
+     "fr": "Tranche"
+    },
+    "amount": 6,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 590,
+    "name": "collection-system",
+    "display_name": "Collection System",
+    "translations": {
+     "en": "Collection System",
+     "fr": "Système de collecte"
+    },
+    "amount": 51,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 591,
+    "name": "shulkerbox",
+    "display_name": "Shulker Box",
+    "translations": {
+     "en": "Shulker Box",
+     "fr": "Boîte de shulker"
+    },
+    "amount": 152,
+    "alias_of": null,
+    "children": [
+     {
+      "id": 138,
+      "name": "box-loader",
+      "display_name": "Box Loader",
+      "translations": {
+       "en": "Box Loader",
+       "fr": "Chargeur de boîtes"
+      },
+      "amount": 85,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 139,
+      "name": "box-unloader",
+      "display_name": "Box Unloader",
+      "translations": {
+       "en": "Box Unloader",
+       "fr": "Déchargeur de boîtes"
+      },
+      "amount": 20,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 140,
+      "name": "box-sorter",
+      "display_name": "Box Sorter",
+      "translations": {
+       "en": "Box Sorter",
+       "fr": "Trieur de boîtes"
+      },
+      "amount": 24,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 141,
+      "name": "box-display",
+      "display_name": "Box Display",
+      "translations": {
+       "en": "Box Display",
+       "fr": "Présentoir de boîtes"
+      },
+      "amount": 25,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 142,
+      "name": "box-processor",
+      "display_name": "Box Processor",
+      "translations": {
+       "en": "Box Processor",
+       "fr": "Processeur de boîtes"
+      },
+      "amount": 3,
+      "alias_of": null,
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": 687,
+    "name": "unstackable-sorting",
+    "display_name": "Unstackable Sorting",
+    "translations": {
+     "en": "Unstackable Sorting",
+     "fr": "Tri des objets non empilables"
+    },
+    "amount": 4,
+    "alias_of": null,
+    "children": []
+   }
+  ]
+ },
+ {
+  "id": 150,
+  "name": "micellaneous",
+  "display_name": "Miscellaneous",
+  "translations": {
+   "en": "Miscellaneous",
+   "fr": "Divers"
+  },
+  "amount": 301,
+  "alias_of": null,
+  "children": [
+   {
+    "id": 77,
+    "name": "early-game",
+    "display_name": "Early Game",
+    "translations": {
+     "en": "Early Game",
+     "fr": "Début de partie"
+    },
+    "amount": 42,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 92,
+    "name": "late-game",
+    "display_name": "Late Game",
+    "translations": {
+     "en": "Late Game",
+     "fr": "Fin de partie"
+    },
+    "amount": 37,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 96,
+    "name": "mid-game",
+    "display_name": "Mid Game",
+    "translations": {
+     "en": "Mid Game",
+     "fr": "Milieu de partie"
+    },
+    "amount": 39,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 129,
+    "name": "xp-farm",
+    "display_name": "XP Farm",
+    "translations": {
+     "en": "XP Farm",
+     "fr": "Ferme à XP"
+    },
+    "amount": 15,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 134,
+    "name": "overworld",
+    "display_name": "Overworld",
+    "translations": {
+     "en": "Overworld",
+     "fr": "Overworld"
+    },
+    "amount": 23,
+    "alias_of": null,
+    "children": [
+     {
+      "id": 615,
+      "name": "swamp-biome",
+      "display_name": "Swamp",
+      "translations": {
+       "en": "Swamp",
+       "fr": "Marais"
+      },
+      "amount": 2,
+      "alias_of": null,
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": 135,
+    "name": "nether",
+    "display_name": "Nether",
+    "translations": {
+     "en": "Nether",
+     "fr": "Nether"
+    },
+    "amount": 42,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 136,
+    "name": "end",
+    "display_name": "The End",
+    "translations": {
+     "en": "The End",
+     "fr": "L'End"
+    },
+    "amount": 26,
+    "alias_of": null,
+    "children": [
+     {
+      "id": 596,
+      "name": "dragon-egg",
+      "display_name": "Dragon Egg",
+      "translations": {
+       "en": "Dragon Egg",
+       "fr": "Œuf de dragon"
+      },
+      "amount": 2,
+      "alias_of": null,
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": 158,
+    "name": "decorations",
+    "display_name": "Decorations",
+    "translations": {
+     "en": "Decorations",
+     "fr": "Décorations"
+    },
+    "amount": 62,
+    "alias_of": null,
+    "children": [
+     {
+      "id": 593,
+      "name": "pixel-art",
+      "display_name": "Pixel Art",
+      "translations": {
+       "en": "Pixel Art",
+       "fr": "Pixel art"
+      },
+      "amount": 1,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 607,
+      "name": "towers",
+      "display_name": "Towers",
+      "translations": {
+       "en": "Towers",
+       "fr": "Tours"
+      },
+      "amount": 1,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 608,
+      "name": "houses",
+      "display_name": "Houses",
+      "translations": {
+       "en": "Houses",
+       "fr": "Maisons"
+      },
+      "amount": 3,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 609,
+      "name": "churches",
+      "display_name": "Churches",
+      "translations": {
+       "en": "Churches",
+       "fr": "Églises"
+      },
+      "amount": 1,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 610,
+      "name": "gothic-style",
+      "display_name": "Gothic",
+      "translations": {
+       "en": "Gothic",
+       "fr": "Gothique"
+      },
+      "amount": 1,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 611,
+      "name": "aesthetic-builds",
+      "display_name": "Aesthetic",
+      "translations": {
+       "en": "Aesthetic",
+       "fr": "Esthétique"
+      },
+      "amount": 3,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 613,
+      "name": "medieval-style",
+      "display_name": "Medieval",
+      "translations": {
+       "en": "Medieval",
+       "fr": "Médiéval"
+      },
+      "amount": 3,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 616,
+      "name": "steampunk-style",
+      "display_name": "Steampunk",
+      "translations": {
+       "en": "Steampunk",
+       "fr": "Steampunk"
+      },
+      "amount": 1,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 652,
+      "name": "giant-tree",
+      "display_name": "Giant Tree",
+      "translations": {
+       "en": "Giant Tree",
+       "fr": "Arbre géant"
+      },
+      "amount": 1,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 673,
+      "name": "bridges",
+      "display_name": "Bridges",
+      "translations": {
+       "en": "Bridges",
+       "fr": "Ponts"
+      },
+      "amount": 1,
+      "alias_of": null,
+      "children": []
+     },
+     {
+      "id": 681,
+      "name": "map-art",
+      "display_name": "Map Art",
+      "translations": {
+       "en": "Map Art",
+       "fr": "Art cartographique"
+      },
+      "amount": 1,
+      "alias_of": null,
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": 594,
+    "name": "rail-transit",
+    "display_name": "Rail Transit",
+    "translations": {
+     "en": "Rail Transit",
+     "fr": "Transport ferroviaire"
+    },
+    "amount": 7,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 614,
+    "name": "armor-stand",
+    "display_name": "Armor Stand",
+    "translations": {
+     "en": "Armor Stand",
+     "fr": "Support d'armure"
+    },
+    "amount": 1,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 618,
+    "name": "skyblock",
+    "display_name": "Skyblock",
+    "translations": {
+     "en": "Skyblock",
+     "fr": "Skyblock"
+    },
+    "amount": 3,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 624,
+    "name": "world-border",
+    "display_name": "World Border",
+    "translations": {
+     "en": "World Border",
+     "fr": "Bordure du monde"
+    },
+    "amount": 1,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 628,
+    "name": "enchanting",
+    "display_name": "Enchanting",
+    "translations": {
+     "en": "Enchanting",
+     "fr": "Enchantement"
+    },
+    "amount": 1,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 641,
+    "name": "combat",
+    "display_name": "Combat",
+    "translations": {
+     "en": "Combat",
+     "fr": "Combat"
+    },
+    "amount": 2,
+    "alias_of": null,
+    "children": [
+     {
+      "id": 642,
+      "name": "bed-wars",
+      "display_name": "Bed Wars",
+      "translations": {
+       "en": "Bed Wars",
+       "fr": "Bed Wars"
+      },
+      "amount": 1,
+      "alias_of": null,
+      "children": []
+     }
+    ]
+   },
+   {
+    "id": 668,
+    "name": "non-vanilla",
+    "display_name": "Non-Vanilla",
+    "translations": {
+     "en": "Non-Vanilla",
+     "fr": "Non-vanilla"
+    },
+    "amount": 2,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 670,
+    "name": "water-stream-tech",
+    "display_name": "Water Stream Tech",
+    "translations": {
+     "en": "Water Stream Tech",
+     "fr": "Technique des courants d'eau"
+    },
+    "amount": 6,
+    "alias_of": null,
+    "children": []
+   },
+   {
+    "id": 686,
+    "name": "technical-survival",
+    "display_name": "Technical Survival",
+    "translations": {
+     "en": "Technical Survival",
+     "fr": "Survie technique"
+    },
+    "amount": 12,
+    "alias_of": null,
+    "children": []
+   }
+  ]
+ }
+]

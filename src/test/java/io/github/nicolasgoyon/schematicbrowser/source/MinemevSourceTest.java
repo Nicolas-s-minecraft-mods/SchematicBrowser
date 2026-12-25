@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** Tests of the source MineMev with answers that were recorded from the API. No test uses the network. */
@@ -54,23 +55,79 @@ class MinemevSourceTest {
 
     @Test
     void makesTheSearchUri() {
-        SearchQuery query = new SearchQuery("iron farm", Optional.of("mob-farming"), Optional.of("1.21.1"),
+        SearchQuery query = new SearchQuery("iron farm", Optional.empty(), Optional.of("mob-farming"), Optional.of("1.21.1"),
                 Sort.POPULAR, 2, 20);
         assertEquals(API + "search?page=3&pagesize=20&sort=downloads&search=iron%20farm&tag=mob-farming"
                 + "&versions=1.21.1", MinemevSource.searchUri(query));
         assertEquals(API + "search?page=1&pagesize=20&sort=newest",
-                MinemevSource.searchUri(new SearchQuery("", Optional.empty(), Optional.empty(), Sort.NEWEST, 0,
+                MinemevSource.searchUri(new SearchQuery("", Optional.empty(), Optional.empty(), Optional.empty(), Sort.NEWEST, 0,
                         20)));
     }
 
     @Test
-    void theFirstCategoryGivesTheBuildings() {
-        assertEquals("buildings", source.categories().get(0));
+    void aSearchInOneSiteUsesTheAddressOfTheSite() {
+        SearchQuery query = new SearchQuery("", Optional.of("redenmc"), Optional.of("decorations"), Optional.empty(),
+                Sort.NEWEST, 0, 20);
+        assertEquals(API + "search/redenmc/?page=1&pagesize=20&sort=newest&tag=decorations",
+                MinemevSource.searchUri(query));
+    }
+
+    @Test
+    void theTagsOfAllTheSitesStartWithTheBuildingsAndHaveNoAlias() throws Exception {
+        record(MinemevSource.TAG_TREE, 200, "tag-tree.json");
+        List<Tag> tags = source.tags(Optional.empty());
+        assertEquals("Bâtiments", tags.get(0).name("fr_fr"));
+        List<String> ids = tags.stream().map(Tag::id).toList();
+        assertTrue(ids.contains("storage-tech"));
+        assertTrue(ids.contains("houses"));
+        // The tag "redstone" is an alias in the recorded answer.
+        assertFalse(ids.contains("redstone"));
+        assertEquals("Maisons", tags.get(ids.indexOf("houses")).name("fr_fr"));
+        assertEquals("Houses", tags.get(ids.indexOf("houses")).name("en_us"));
+    }
+
+    @Test
+    void theTagsOfASiteComeFromItsPostsWithTheirParents() throws Exception {
+        record(MinemevSource.TAG_TREE, 200, "tag-tree.json");
+        record(API + "search/choculaterie/?page=1&pagesize=100&sort=downloads", 200, "choculaterie.json");
+        List<Tag> tags = source.tags(Optional.of("choculaterie"));
+        List<String> ids = tags.stream().map(Tag::id).toList();
+        // No recorded post has the tag of the buildings. It is the parent of the houses.
+        assertEquals(MinemevSource.BUILDINGS, tags.get(0));
+        assertTrue(ids.contains("houses"));
+        assertTrue(ids.contains("medieval-style"));
+        assertFalse(ids.contains("falling-blocks"));
+        assertEquals(ids.size(), Set.copyOf(ids).size());
+        assertEquals(2, requests.size());
+    }
+
+    @Test
+    void aBadTagTreeIsAFailure() {
+        record(MinemevSource.TAG_TREE, 200, "not-found.json");
+        assertEquals(SourceException.Cause.BAD_ANSWER,
+                assertThrows(SourceException.class, () -> source.tags(Optional.empty())).reason());
+    }
+
+    @Test
+    void thePageIsOnTheSiteOfThePostOrElseOnMineMev() throws Exception {
+        String post = "LitematicaGen/91tv2026pjy5";
+        record(API + "details/" + post + "/", 200, "details-litematicagen.json");
+        record(API + "files/" + post + "/", 200, "files-redenmc.json");
+        SchematicSummary reden = source.details(post).summary();
+        assertEquals(Optional.of(URI.create("https://redenmc.com/litematica/91tv2026pjy5")), reden.page());
+        assertEquals("RedenMC", reden.site().orElseThrow().name());
+        assertEquals("Casseur de bedrock", reden.tags().get(0).name("fr_fr"));
+
+        record(API + "details/" + SUGAR_CANE + "/", 200, "details.json");
+        record(API + "files/" + SUGAR_CANE + "/", 200, "files-minemev.json");
+        SchematicSummary minemev = source.details(SUGAR_CANE).summary();
+        assertEquals(Optional.of(URI.create("https://www.minemev.com/p/" + SUGAR_CANE + "/")), minemev.page());
+        assertEquals("MineMev", minemev.site().orElseThrow().name());
     }
 
     @Test
     void readsASearchPageWithThePostsOfAllTheSites() throws Exception {
-        SearchQuery query = new SearchQuery("farm", Optional.empty(), Optional.empty(), Sort.NEWEST, 0, 3);
+        SearchQuery query = new SearchQuery("farm", Optional.empty(), Optional.empty(), Optional.empty(), Sort.NEWEST, 0, 3);
         record(MinemevSource.searchUri(query), 200, "search.json");
         SearchPage page = source.search(query);
 
@@ -84,7 +141,7 @@ class MinemevSourceTest {
         assertEquals("Sugar cane Farm", first.name());
         assertEquals("eser", first.author());
         assertEquals(11, first.downloads());
-        assertEquals(List.of("sugar-cane"), first.tags());
+        assertEquals(List.of("sugar-cane"), first.tags().stream().map(Tag::id).toList());
         assertTrue(first.thumbnail().isPresent());
         assertEquals(List.of("minemev", "redenmc", "choculaterie"),
                 page.items().stream().map(s -> s.id().substring(0, s.id().indexOf('/'))).toList());
@@ -92,7 +149,7 @@ class MinemevSourceTest {
 
     @Test
     void encodesTheInvalidCharactersOfAPictureUri() throws Exception {
-        SearchQuery query = new SearchQuery("", Optional.empty(), Optional.empty(), Sort.POPULAR, 1, 2);
+        SearchQuery query = new SearchQuery("", Optional.empty(), Optional.empty(), Optional.empty(), Sort.POPULAR, 1, 2);
         record(MinemevSource.searchUri(query), 200, "popular2.json");
         SearchPage page = source.search(query);
 

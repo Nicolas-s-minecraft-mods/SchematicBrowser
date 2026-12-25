@@ -2,6 +2,7 @@ package io.github.nicolasgoyon.schematicbrowser.client;
 
 import io.github.nicolasgoyon.schematicbrowser.source.SchematicSummary;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -11,15 +12,20 @@ import net.minecraft.network.chat.Component;
 
 /** The list of the search results. */
 final class ResultList extends ObjectSelectionList<ResultList.Row> {
-    private static final int ROW_HEIGHT = 24;
+    private static final int ROW_HEIGHT = 32;
+    private static final int PICTURE_WIDTH = 48;
+    private static final int PICTURE_HEIGHT = 27;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int GRAY = 0xFFA0A0A0;
 
     private final Consumer<SchematicSummary> onSelect;
+    private final Optional<PictureTextures> pictures;
 
-    ResultList(Minecraft minecraft, int x, int y, int width, int height, Consumer<SchematicSummary> onSelect) {
+    ResultList(Minecraft minecraft, int x, int y, int width, int height, Optional<PictureTextures> pictures,
+            Consumer<SchematicSummary> onSelect) {
         super(minecraft, width, height, y, ROW_HEIGHT);
         setX(x);
+        this.pictures = pictures;
         this.onSelect = onSelect;
     }
 
@@ -50,12 +56,20 @@ final class ResultList extends ObjectSelectionList<ResultList.Row> {
         @Override
         public void extractContent(
                 GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
-            int x = getContentX();
-            int y = getContentY();
+            BrowserLayout.Rect picture =
+                    new BrowserLayout.Rect(getContentX(), getContentY(), PICTURE_WIDTH, PICTURE_HEIGHT);
+            if (pictures.isPresent() && summary.thumbnail().isPresent()) {
+                pictures.get().drawSmall(graphics, summary.thumbnail().get(), picture);
+            } else {
+                PictureTextures.background(graphics, picture);
+            }
+            int x = picture.right() + BrowserLayout.GAP;
+            int y = getContentY() + 4;
+            int textWidth = getContentRight() - x;
             var font = minecraft.font;
-            graphics.text(font, font.plainSubstrByWidth(summary.name(), getContentWidth()), x, y, WHITE);
+            graphics.text(font, font.plainSubstrByWidth(summary.name(), textWidth), x, y, WHITE);
             Component author = Component.translatable("schematicbrowser.screen.by", summary.author());
-            graphics.text(font, author, x, y + 10, GRAY);
+            graphics.text(font, font.substrByWidth(author, textWidth).getString(), x, y + 10, GRAY);
         }
 
         @Override

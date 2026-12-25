@@ -150,4 +150,34 @@ class BrowserStateTest {
         assertTrue(state.hasPrevious());
         assertFalse(state.hasNext());
     }
+
+    @Test
+    void aClickShowsTheNextPictureAndANewSelectionShowsTheFirst() {
+        URI a = URI.create("https://example.org/a.png");
+        URI b = URI.create("https://example.org/b.png");
+        SchematicDetails details = new SchematicDetails(HOUSE, "", List.of(a, b), Optional.empty(), Map.of(),
+                Optional.empty(), DETAILS.download(), DETAILS.format());
+        assertEquals(List.of(), state.pictures());
+        state.nextPicture();
+        assertEquals(0, state.pictureIndex());
+        state.detailsDone(state.select(HOUSE), details);
+        assertEquals(List.of(a, b), state.pictures());
+        state.nextPicture();
+        assertEquals(1, state.pictureIndex());
+        state.nextPicture();
+        assertEquals(0, state.pictureIndex());
+        state.nextPicture();
+        state.detailsDone(state.select(HOUSE), details);
+        assertEquals(0, state.pictureIndex());
+    }
+
+    @Test
+    void detailsWithNoPictureUseThePictureOfTheList() {
+        URI a = URI.create("https://example.org/a.png");
+        SchematicSummary summary = new SchematicSummary(
+                "test", "1", "House", "builder", Optional.of(a), List.of(), Optional.empty(), 3);
+        state.detailsDone(state.select(summary), new SchematicDetails(summary, "", List.of(), Optional.empty(),
+                Map.of(), Optional.empty(), DETAILS.download(), DETAILS.format()));
+        assertEquals(List.of(a), state.pictures());
+    }
 }

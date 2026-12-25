@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.ToIntFunction;
 
 /**
@@ -13,7 +14,8 @@ import java.util.function.ToIntFunction;
  * <p>The left column has the search field, the list of results, the status text and the page buttons. The right
  * column has the filters, the details text and the action buttons. The buttons get the width of their text, with a
  * minimum width. When the buttons of a row do not fit in the column, they go on more rows. The details text uses the
- * space between the filters and the action buttons.
+ * space between the filters and the action buttons. The picture of the schematic is above this text when the space is
+ * sufficient.
  */
 public final class BrowserLayout {
     /** The space between the widgets and the sides of the screen. */
@@ -30,6 +32,11 @@ public final class BrowserLayout {
     public static final int LINE = 10;
     /** The number of lines of the status text. */
     public static final int STATUS_LINES = 3;
+
+    /** The minimum height of the picture in the details. A smaller space shows no picture. */
+    public static final int MIN_PICTURE = 40;
+    /** The minimum height of the details text below the picture: the name and three lines. */
+    public static final int MIN_TEXT = 4 * LINE + 2;
 
     /** The widgets of the browser screen. */
     public enum Widget {
@@ -70,6 +77,19 @@ public final class BrowserLayout {
         /** The bottom side. */
         public int bottom() {
             return y + height;
+        }
+
+        /** True if the point is in the rectangle. */
+        public boolean contains(double pointX, double pointY) {
+            return pointX >= x && pointX < right() && pointY >= y && pointY < bottom();
+        }
+
+        /** The largest rectangle with the proportions of a picture, at the center of this rectangle. */
+        public Rect fit(int pictureWidth, int pictureHeight) {
+            double scale = Math.min((double) width / pictureWidth, (double) height / pictureHeight);
+            int w = Math.clamp(Math.round(pictureWidth * scale), 1, width);
+            int h = Math.clamp(Math.round(pictureHeight * scale), 1, height);
+            return new Rect(x + (width - w) / 2, y + (height - h) / 2, w, h);
         }
 
         /** True if the two rectangles have a common area. */
@@ -214,9 +234,26 @@ public final class BrowserLayout {
         return Map.copyOf(widgets);
     }
 
-    /** The area of the details text, at the right, between the filters and the action buttons. */
+    /** The area of the details, at the right, between the filters and the action buttons. */
     public Rect details() {
         return details;
+    }
+
+    /**
+     * The area of the picture, at the top of the details area. The proportions are 16:9 when the text below has its
+     * minimum height, and else the picture is lower. Empty when the details area is too small.
+     */
+    public Optional<Rect> picture() {
+        int height = Math.min(details.width() * 9 / 16, details.height() - GAP - MIN_TEXT);
+        return height < MIN_PICTURE
+                ? Optional.empty()
+                : Optional.of(new Rect(details.x(), details.y(), details.width(), height));
+    }
+
+    /** The area of the details text below the picture. With no picture, the text uses all the details area. */
+    public Rect textBelowPicture() {
+        return picture().map(p -> new Rect(details.x(), p.bottom() + GAP, details.width(),
+                details.bottom() - p.bottom() - GAP)).orElse(details);
     }
 
     /** The area of the status text, at the left, between the list and the page buttons. */

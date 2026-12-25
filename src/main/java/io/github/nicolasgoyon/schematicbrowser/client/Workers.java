@@ -12,6 +12,9 @@ public final class Workers {
     /** The thread of the downloads. */
     public static final ExecutorService DOWNLOADS = create("schematicbrowser-download", 1);
 
+    /** The threads of the pictures. */
+    public static final ExecutorService PICTURES = create("schematicbrowser-picture", 2);
+
     private Workers() {
     }
 

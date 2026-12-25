@@ -52,6 +52,16 @@ The source logic is in the package `source`.
 - The tests use recorded answers in `src/test/resources/fixtures`. No test uses the network.
 - The requests send the User-Agent `SchematicBrowser/<version> (+https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser)`.
 
+### Combined results
+
+The class `CombinedSource` puts the enabled sources in one list. The screen uses this source only.
+
+- A page contains the page of each source, with one result of each source in turn. Thus a page can have more than 20 results.
+- With a site in the filter, only the source of this site gives results.
+- When a source fails, the page contains the results of the other sources. The screen shows an error when each source fails.
+- The list of the tags has the tags of each source. The sources use the same id for the same tag, thus one tag filters all the sources.
+- The id of a result is `<source id>:<id in the source>`.
+
 ### MineMev
 
 The class `MinemevSource` uses the public API v2 of MineMev (`https://www.minemev.com/api/v2/`). The developer page of MineMev states that this API "is public and free to use" (https://www.minemev.com/developers/).
@@ -70,6 +80,21 @@ The class `MinemevSource` uses the public API v2 of MineMev (`https://www.mineme
 - The allowed hosts are `minemev.com`, `redenmc.com`, `choculaterie.com` and `mcodex.org`, with their subdomains. The files of the connected sites are on these hosts.
 - The minimum time between two requests is 1 second.
 
+### Modrinth
+
+The class `ModrinthSource` gives the buildings in the mods and in the data packs of Modrinth (https://modrinth.com). These packs contain structures (`.nbt`) for the generation of the world.
+
+- The mod contains an index of the buildings: `src/main/resources/assets/schematicbrowser/modrinth.json`. A search reads this index and sends no request.
+- The script `python3 scripts/modrinth_index.py` makes the index from the public API of Modrinth (https://docs.modrinth.com). It reads only the packs with an open license from its list `LICENSES`. Run it again to add the new packs.
+- The script keeps the complete buildings with only blocks of Minecraft. Its docstring gives the rules. The names of the files and of the folders give the name and the tag of a building. Thus a building can have a name that is not clear, or be a ruin.
+- The search reads the name, the pack, the author, and the tag in English and in French. Each word must match. The buildings with the words in their name are first. Then the order takes one building of each pack in turn.
+- The orders "Most downloaded" and "Newest" use the downloads and the date of the pack. The screen does not show the number of downloads, because it is not the number of the building.
+- The details give the title of the pack and its license. The web page is the page of the pack.
+- The index gives the position, the length and the hash of each structure in the file of its pack. The mod asks for these bytes only, with the HTTP header `Range`. The fragment of the URI contains these data (class `FilePart`).
+- The limits of a structure are 4 MiB, with and without compression, and 128 blocks for a side. The mod refuses a structure with a different SHA-256 hash.
+- The class `Building` makes the file for the player. It updates the structure to the version of the game, replaces the jigsaw blocks with their final blocks, and removes the entities, the technical blocks and the empty border.
+- The allowed host is `modrinth.com`, with its subdomains.
+
 ## Pictures
 
 The logic of the pictures is in the package `picture`. The class `PictureTextures` of the package `client` makes the textures of the game.
@@ -79,6 +104,7 @@ The logic of the pictures is in the package `picture`. The class `PictureTexture
 - Two worker threads get and decode the pictures. The formats are the formats that Java reads, for example PNG and JPEG. Java does not read WebP.
 - The mod keeps each picture in two sizes: 640x360 at most for the details and 144x81 at most for the list. It keeps the proportions.
 - The mod keeps 64 pictures at most, in memory only. It writes no picture on the disk. When the cache is full, it releases the picture that the screen used last a long time ago.
+- A building of Modrinth has no picture: the mod draws it on a worker thread. The class `BuildingPainter` sends a ray through the blocks for each pixel, and finds the models and the textures of the game (`BlockSurfaces`). A block with no model, for example a chest, shows its shape with its particle texture.
 - With no picture, the list shows an empty background and the details show the text "The picture is not available." A new search tries the failed pictures again.
 
 ## Download
@@ -111,4 +137,4 @@ The link to Forgematica (Litematica for NeoForge) is in the package `litematica`
 
 ## Features
 
-- **Planned (#8)**: more sources and a view of the local files.
+- **Planned (#8)**: a view of the local files.

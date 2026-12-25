@@ -10,7 +10,12 @@ public final class Picture {
     private final int height;
     private final int[] pixels;
 
-    Picture(int width, int height, int[] pixels) {
+    /**
+     * Makes a picture.
+     *
+     * @param pixels the ARGB colors, in rows from the top left
+     */
+    public Picture(int width, int height, int[] pixels) {
         if (width < 1 || height < 1 || pixels.length != width * height) {
             throw new IllegalArgumentException("Bad picture: " + width + "x" + height);
         }

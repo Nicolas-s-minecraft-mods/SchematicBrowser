@@ -21,7 +21,9 @@ The planned features are in the issues of the epic [#1](https://github.com/Nicol
 
 ## Features
 
-- A screen to search the schematics of public sources, with filters and the details of a schematic. The key B opens it.
+- A screen to search the schematics of public sources, with the details of a schematic. The key B opens it.
+- A filter by site, and by the tags of the site.
+- A button that opens the page of the schematic on the web.
 - The pictures of the schematics, in the list and in the details.
 - A download button that puts the file in the schematics folder of Forgematica.
 - A button that loads the downloaded schematic in Forgematica as a placement.

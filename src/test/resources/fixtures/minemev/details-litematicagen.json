@@ -1,0 +1,43 @@
+{
+ "post_name": "[火弦月]2026版1预留单倍速无损三向破基岩机-五合一",
+ "uuid": "91tv2026pjy5",
+ "images": [
+  "https://redcdn.minemev.com/hashed/f6a076bd5c89952ecd7219724153f545.jpg"
+ ],
+ "description": "",
+ "description_md": "",
+ "tags": [
+  "bedrock_breaker"
+ ],
+ "tag_details": [
+  {
+   "id": 164,
+   "name": "bedrock-breaker",
+   "display_name": "Bedrock Breaker",
+   "translations": {
+    "en": "Bedrock Breaker",
+    "fr": "Casseur de bedrock"
+   }
+  }
+ ],
+ "versions": [
+  "1.16.x",
+  "1.17.x",
+  "1.18.x",
+  "1.19.x",
+  "1.20.x",
+  "1.21.x",
+  "26.x"
+ ],
+ "User": "火弦月",
+ "user_picture": "https://redcdn.minemev.com/hashed/9268b7b67b8e46f77f47f952d601b371.jpg",
+ "yt_link": "",
+ "downloads": 67,
+ "published_at": "2026-12-23T08:38:12.649000Z",
+ "creators": "",
+ "owner": false,
+ "vendor": "LitematicaGen",
+ "lite_type": "LitematicaGen",
+ "url_redirect": "https://redenmc.com/litematica/91tv2026pjy5",
+ "details_synced": false
+}

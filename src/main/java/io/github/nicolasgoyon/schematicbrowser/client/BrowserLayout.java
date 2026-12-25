@@ -43,7 +43,7 @@ public final class BrowserLayout {
         SEARCH_BOX(0),
         SEARCH(54),
         SORT(120),
-        CATEGORY(60),
+        FILTER(100),
         LIST(0),
         PREVIOUS(60),
         NEXT(60),
@@ -51,6 +51,7 @@ public final class BrowserLayout {
         PLACE(110),
         KEEP_BOTH(80),
         REPLACE(80),
+        WEBSITE(60),
         DONE(60);
 
         private final int minWidth;
@@ -136,27 +137,32 @@ public final class BrowserLayout {
         int listY = TOP + ROW + 6;
         placed.put(Widget.LIST, new Rect(leftX, listY, leftWidth, statusY - 4 - listY));
 
-        // The right column, top: the sort and the category on one row, or on two rows.
+        // The right column, top: the sort and the filter on one row, or on two rows.
         int sort = buttonWidth(Widget.SORT, textWidth, rightWidth);
-        int category = buttonWidth(Widget.CATEGORY, textWidth, rightWidth);
+        int filter = buttonWidth(Widget.FILTER, textWidth, rightWidth);
         int filtersBottom;
-        if (sort + GAP + category <= rightWidth) {
+        if (sort + GAP + filter <= rightWidth) {
             placed.put(Widget.SORT, new Rect(rightX, TOP, sort, ROW));
-            placed.put(Widget.CATEGORY, new Rect(rightX + sort + GAP, TOP, rightWidth - sort - GAP, ROW));
+            placed.put(Widget.FILTER, new Rect(rightX + sort + GAP, TOP, rightWidth - sort - GAP, ROW));
             filtersBottom = TOP + ROW;
         } else {
             placed.put(Widget.SORT, new Rect(rightX, TOP, rightWidth, ROW));
-            placed.put(Widget.CATEGORY, new Rect(rightX, TOP + ROW + GAP, rightWidth, ROW));
+            placed.put(Widget.FILTER, new Rect(rightX, TOP + ROW + GAP, rightWidth, ROW));
             filtersBottom = TOP + 2 * ROW + GAP;
         }
 
         // The right column, bottom: the rows of action buttons, from the bottom row upward.
-        List<List<Widget>> rows = rows(rightWidth, textWidth);
+        ToIntFunction<Widget> actionWidth = widget -> switch (widget) {
+            case DOWNLOAD -> Math.max(textWidth.applyAsInt(widget), textWidth.applyAsInt(Widget.KEEP_BOTH));
+            case PLACE -> Math.max(textWidth.applyAsInt(widget), textWidth.applyAsInt(Widget.REPLACE));
+            default -> textWidth.applyAsInt(widget);
+        };
+        List<List<Widget>> rows = rows(rightWidth, actionWidth);
         int y = buttonsY;
         for (List<Widget> row : rows) {
             int x = rightX;
             for (Widget widget : row) {
-                int w = buttonWidth(widget, textWidth, rightWidth);
+                int w = buttonWidth(widget, actionWidth, rightWidth);
                 if (widget == Widget.DONE) {
                     placed.put(widget, new Rect(rightX + rightWidth - w, y, w, ROW));
                 } else {
@@ -166,6 +172,9 @@ public final class BrowserLayout {
             }
             y -= ROW + GAP;
         }
+        // The question "Keep both" or "Replace" uses the places of "Download" and "Load".
+        placed.put(Widget.KEEP_BOTH, placed.get(Widget.DOWNLOAD));
+        placed.put(Widget.REPLACE, placed.get(Widget.PLACE));
         int detailsY = filtersBottom + 8;
         int detailsBottom = y + ROW;
         Rect details = new Rect(rightX, detailsY, rightWidth, Math.max(0, detailsBottom - detailsY));
@@ -175,24 +184,17 @@ public final class BrowserLayout {
     }
 
     /**
-     * The rows of the action buttons, from the bottom row upward. The groups are "Done", then "Download" and "Load",
-     * then "Keep both" and "Replace". The last group starts a row. A group goes on the current row if it fits there,
-     * and else on a new row. A group that is wider than the column puts each button on the current row if it fits
-     * there, and else on a new row.
+     * The rows of the action buttons, from the bottom row upward. The groups are "Done", then "Website", then
+     * "Download" and "Load". A group goes on the current row if it fits there, and else on a new row. A group that is
+     * wider than the column puts each button on the current row if it fits there, and else on a new row.
      */
     private static List<List<Widget>> rows(int columnWidth, ToIntFunction<Widget> textWidth) {
-        List<List<Widget>> groups = List.of(List.of(Widget.DONE), List.of(Widget.DOWNLOAD, Widget.PLACE),
-                List.of(Widget.KEEP_BOTH, Widget.REPLACE));
+        List<List<Widget>> groups = List.of(List.of(Widget.DONE), List.of(Widget.WEBSITE),
+                List.of(Widget.DOWNLOAD, Widget.PLACE));
         List<List<Widget>> rows = new ArrayList<>();
         List<Widget> row = new ArrayList<>();
         int used = 0;
-        for (int i = 0; i < groups.size(); i++) {
-            List<Widget> group = groups.get(i);
-            if (i == groups.size() - 1 && !row.isEmpty()) {
-                rows.add(row);
-                row = new ArrayList<>();
-                used = 0;
-            }
+        for (List<Widget> group : groups) {
             int groupWidth = -GAP;
             for (Widget widget : group) {
                 groupWidth += buttonWidth(widget, textWidth, columnWidth) + GAP;

@@ -2,6 +2,7 @@ package io.github.nicolasgoyon.schematicbrowser.source;
 
 import io.github.nicolasgoyon.schematicbrowser.download.AllowedHosts;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A site with schematics. A source sends its requests on the current thread: {@link SourceClient} gives the thread,
@@ -19,14 +20,21 @@ public interface SchematicSource {
     /** Gives the hosts of the source, for the requests, the pictures and the downloads. */
     AllowedHosts allowedHosts();
 
-    /** Gives the categories that the filter shows. */
-    List<String> categories();
+    /** Gives the sites that the filter shows. The list is empty for a source with one site. */
+    List<Site> sites();
 
     /** Gives the minimum time between two requests, in milliseconds. */
     long minRequestIntervalMillis();
 
     /** Searches the schematics. */
     SearchPage search(SearchQuery query) throws SourceException;
+
+    /**
+     * Gives the tags that the filter shows, the most important first.
+     *
+     * @param siteId the id of the site, or empty for the tags of all the sites
+     */
+    List<Tag> tags(Optional<String> siteId) throws SourceException;
 
     /** Gives the details of one schematic. */
     SchematicDetails details(String schematicId) throws SourceException;

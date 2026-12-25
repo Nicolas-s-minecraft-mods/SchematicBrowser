@@ -55,19 +55,20 @@ class BrowserLayoutTest {
                     + lang.get(value.translationKey()).getAsString()));
         }
         int widestSort = sort;
-        int category = measure(lang.get("schematicbrowser.screen.category").getAsString() + ": "
-                + lang.get("schematicbrowser.screen.all_categories").getAsString());
+        int filter = measure(lang.get("schematicbrowser.screen.filter").getAsString() + ": "
+                + lang.get("schematicbrowser.screen.no_filter").getAsString());
         return widget -> switch (widget) {
             case SEARCH_BOX, LIST -> 0;
             case SEARCH -> measure(lang.get("schematicbrowser.screen.search").getAsString());
             case SORT -> widestSort;
-            case CATEGORY -> category;
+            case FILTER -> filter;
             case PREVIOUS -> measure(lang.get("schematicbrowser.screen.previous").getAsString());
             case NEXT -> measure(lang.get("schematicbrowser.screen.next").getAsString());
             case DOWNLOAD -> measure(lang.get("schematicbrowser.screen.download").getAsString());
             case PLACE -> measure(lang.get("schematicbrowser.screen.place").getAsString());
             case KEEP_BOTH -> measure(lang.get("schematicbrowser.screen.keep_both").getAsString());
             case REPLACE -> measure(lang.get("schematicbrowser.screen.replace").getAsString());
+            case WEBSITE -> measure(lang.get("schematicbrowser.screen.website").getAsString());
             case DONE -> measure(done);
         };
     }
@@ -79,7 +80,13 @@ class BrowserLayoutTest {
         assertEquals(Widget.values().length, widgets.size(), at);
         List<String> names = new ArrayList<>();
         List<Rect> rects = new ArrayList<>();
+        assertEquals(widgets.get(Widget.DOWNLOAD), widgets.get(Widget.KEEP_BOTH), at);
+        assertEquals(widgets.get(Widget.PLACE), widgets.get(Widget.REPLACE), at);
         for (Widget widget : Widget.values()) {
+            if (widget == Widget.KEEP_BOTH || widget == Widget.REPLACE) {
+                // The screen shows these buttons in place of "Download" and "Load".
+                continue;
+            }
             names.add(widget.name());
             rects.add(widgets.get(widget));
         }
@@ -152,9 +159,9 @@ class BrowserLayoutTest {
     void wideScreenKeepsTheActionButtonsOnOneRow() {
         BrowserLayout layout = BrowserLayout.of(854, 480, widget -> 0);
         int y = layout.widget(Widget.DONE).y();
+        assertEquals(y, layout.widget(Widget.WEBSITE).y());
         assertEquals(y, layout.widget(Widget.DOWNLOAD).y());
         assertEquals(y, layout.widget(Widget.PLACE).y());
-        assertTrue(layout.widget(Widget.KEEP_BOTH).bottom() <= y);
     }
 
     @ParameterizedTest

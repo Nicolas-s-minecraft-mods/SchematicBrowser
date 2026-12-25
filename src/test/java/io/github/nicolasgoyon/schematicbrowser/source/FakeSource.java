@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** A source with no network for the tests. It counts the requests. */
 final class FakeSource implements SchematicSource {
     final AtomicInteger searches = new AtomicInteger();
+    final AtomicInteger tagRequests = new AtomicInteger();
     final AtomicInteger detailRequests = new AtomicInteger();
     volatile boolean fail;
 
@@ -31,8 +32,17 @@ final class FakeSource implements SchematicSource {
     }
 
     @Override
-    public List<String> categories() {
-        return List.of("houses");
+    public List<Site> sites() {
+        return List.of();
+    }
+
+    @Override
+    public List<Tag> tags(Optional<String> siteId) throws SourceException {
+        tagRequests.incrementAndGet();
+        if (fail) {
+            throw new SourceException(SourceException.Cause.NETWORK, "fail");
+        }
+        return List.of(new Tag("houses-" + siteId.orElse("all"), "Houses", Map.of()));
     }
 
     @Override
@@ -41,7 +51,8 @@ final class FakeSource implements SchematicSource {
     }
 
     static SchematicSummary summary(String id) {
-        return new SchematicSummary("fake", id, "Name " + id, "author", Optional.empty(), List.of(), Optional.empty(), 0);
+        return new SchematicSummary("fake", id, "Name " + id, "author", Optional.empty(), List.of(), Optional.empty(),
+                Optional.empty(), Optional.empty(), 0);
     }
 
     @Override

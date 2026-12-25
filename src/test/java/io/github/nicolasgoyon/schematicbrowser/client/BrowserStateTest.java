@@ -22,7 +22,8 @@ import org.junit.jupiter.api.Test;
 
 class BrowserStateTest {
     private static final SchematicSummary HOUSE = new SchematicSummary(
-            "test", "1", "House", "builder", Optional.empty(), List.of(), Optional.empty(), 3);
+            "test", "1", "House", "builder", Optional.empty(), List.of(), Optional.empty(), Optional.empty(),
+            Optional.empty(), 3);
 
     private static final SchematicDetails DETAILS = new SchematicDetails(HOUSE, "A house", List.of(), Optional.empty(),
             Map.of(), Optional.empty(), URI.create("https://example.org/1.litematic"), SchematicFormat.LITEMATIC);
@@ -175,7 +176,8 @@ class BrowserStateTest {
     void detailsWithNoPictureUseThePictureOfTheList() {
         URI a = URI.create("https://example.org/a.png");
         SchematicSummary summary = new SchematicSummary(
-                "test", "1", "House", "builder", Optional.of(a), List.of(), Optional.empty(), 3);
+                "test", "1", "House", "builder", Optional.of(a), List.of(), Optional.empty(), Optional.empty(),
+                Optional.empty(), 3);
         state.detailsDone(state.select(summary), new SchematicDetails(summary, "", List.of(), Optional.empty(),
                 Map.of(), Optional.empty(), DETAILS.download(), DETAILS.format()));
         assertEquals(List.of(a), state.pictures());

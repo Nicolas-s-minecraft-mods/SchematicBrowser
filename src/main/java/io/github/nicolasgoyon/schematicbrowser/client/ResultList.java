@@ -68,7 +68,7 @@ final class ResultList extends ObjectSelectionList<ResultList.Row> {
             int textWidth = getContentRight() - x;
             var font = minecraft.font;
             graphics.text(font, font.plainSubstrByWidth(summary.name(), textWidth), x, y, WHITE);
-            Component author = Component.translatable("schematicbrowser.screen.by", summary.author());
+            Component author = BrowserScreen.author(summary);
             graphics.text(font, font.substrByWidth(author, textWidth).getString(), x, y + 10, GRAY);
         }
 

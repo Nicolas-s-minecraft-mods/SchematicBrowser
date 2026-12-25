@@ -64,6 +64,11 @@ class MinemevSourceTest {
     }
 
     @Test
+    void theFirstCategoryGivesTheBuildings() {
+        assertEquals("buildings", source.categories().get(0));
+    }
+
+    @Test
     void readsASearchPageWithThePostsOfAllTheSites() throws Exception {
         SearchQuery query = new SearchQuery("farm", Optional.empty(), Optional.empty(), Sort.NEWEST, 0, 3);
         record(MinemevSource.searchUri(query), 200, "search.json");

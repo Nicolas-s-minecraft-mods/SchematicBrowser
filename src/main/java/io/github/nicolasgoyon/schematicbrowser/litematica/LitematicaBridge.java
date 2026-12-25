@@ -2,7 +2,6 @@ package io.github.nicolasgoyon.schematicbrowser.litematica;
 
 import io.github.nicolasgoyon.schematicbrowser.SchematicBrowser;
 import io.github.nicolasgoyon.schematicbrowser.download.SchematicFolders;
-import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
@@ -21,9 +20,9 @@ import net.minecraft.core.BlockPos;
  *
  * <ul>
  *   <li>{@code DataManager.getSchematicsBaseDirectory()}: the schematics folder, also a custom folder.
- *   <li>{@code LitematicaSchematic.createFromFile(File, String)}: reads a {@code .litematic} file.
- *   <li>{@code WorldUtils.convertSpongeSchematicToLitematicaSchematic(File, String)}: reads a {@code .schem} file.
- *   <li>{@code WorldUtils.convertStructureToLitematicaSchematic(File, String)}: reads a {@code .nbt} file.
+ *   <li>{@code LitematicaSchematic.createFromFile(Path, String)}: reads a {@code .litematic} file.
+ *   <li>{@code WorldUtils.convertSpongeSchematicToLitematicaSchematic(Path, String)}: reads a {@code .schem} file.
+ *   <li>{@code WorldUtils.convertStructureToLitematicaSchematic(Path, String)}: reads a {@code .nbt} file.
  *   <li>{@code SchematicHolder.getInstance().addSchematic(schematic, true)}: adds the schematic to the loaded list.
  *   <li>{@code SchematicPlacement.createFor(schematic, BlockPos, String, boolean, boolean)}: makes a placement.
  *   <li>{@code DataManager.getSchematicPlacementManager()}, then {@code addSchematicPlacement(placement, true)} and
@@ -94,8 +93,8 @@ public final class LitematicaBridge {
         if (api.isPresent()) {
             try {
                 Object dir = api.get().baseDirectory.invoke(null);
-                if (dir instanceof File file) {
-                    return file.toPath();
+                if (dir instanceof Path folder) {
+                    return folder;
                 }
             } catch (ReflectiveOperationException | RuntimeException e) {
                 SchematicBrowser.LOGGER.warn("Cannot get the schematics folder of Litematica", e);
@@ -116,7 +115,7 @@ public final class LitematicaBridge {
         }
         Api a = api.get();
         try {
-            File dir = file.toAbsolutePath().getParent().toFile();
+            Path dir = file.toAbsolutePath().getParent();
             String fileName = file.getFileName().toString();
             Method reader = readerFor(a, fileName);
             Object schematic = reader.invoke(null, dir, fileName);
@@ -170,9 +169,9 @@ public final class LitematicaBridge {
             return new Api(
                     dataManager.getMethod("getSchematicsBaseDirectory"),
                     dataManager.getMethod("getSchematicPlacementManager"),
-                    schematic.getMethod("createFromFile", File.class, String.class),
-                    worldUtils.getMethod("convertSpongeSchematicToLitematicaSchematic", File.class, String.class),
-                    worldUtils.getMethod("convertStructureToLitematicaSchematic", File.class, String.class),
+                    schematic.getMethod("createFromFile", Path.class, String.class),
+                    worldUtils.getMethod("convertSpongeSchematicToLitematicaSchematic", Path.class, String.class),
+                    worldUtils.getMethod("convertStructureToLitematicaSchematic", Path.class, String.class),
                     holder.getMethod("getInstance"),
                     holder.getMethod("addSchematic", schematic, boolean.class),
                     placement.getMethod(

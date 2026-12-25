@@ -1,7 +1,7 @@
 package io.github.nicolasgoyon.schematicbrowser.litematica.fake.data;
 
 import io.github.nicolasgoyon.schematicbrowser.litematica.fake.schematic.placement.SchematicPlacementManager;
-import java.io.File;
+import java.nio.file.Path;
 
 /** A fake of the class of Litematica with the same name. */
 public final class DataManager {
@@ -10,8 +10,8 @@ public final class DataManager {
     private DataManager() {
     }
 
-    public static File getSchematicsBaseDirectory() {
-        return new File("custom-schematics");
+    public static Path getSchematicsBaseDirectory() {
+        return Path.of("custom-schematics");
     }
 
     public static SchematicPlacementManager getSchematicPlacementManager() {

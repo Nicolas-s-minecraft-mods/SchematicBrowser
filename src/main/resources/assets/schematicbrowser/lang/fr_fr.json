@@ -1,6 +1,6 @@
 {
   "fml.menu.mods.info.description.schematicbrowser": "Un navigateur de schémas de construction dans le jeu. Cherchez, filtrez et téléchargez un schéma, puis utilisez-le avec Litematica (Forgematica). Client uniquement.",
-  "key.categories.schematicbrowser": "Schematic Browser",
+  "key.category.schematicbrowser.main": "Schematic Browser",
   "key.schematicbrowser.open": "Ouvrir le navigateur de schémas",
   "schematicbrowser.download.done": "Téléchargé : %s",
   "schematicbrowser.download.error.bad_target": "Le dossier cible n'est pas sûr.",

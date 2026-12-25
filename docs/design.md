@@ -1,6 +1,6 @@
 # Schematic Browser design
 
-Schematic Browser is a client mod for Minecraft 1.21.1 (NeoForge). It is an in-game browser of building schematics. The player searches and filters the schematics of public sources, downloads a schematic, and uses it with Litematica (Forgematica on NeoForge).
+Schematic Browser is a client mod for Minecraft 26.1.2 (NeoForge). It is an in-game browser of building schematics. The player searches and filters the schematics of public sources, downloads a schematic, and uses it with Litematica (Forgematica on NeoForge).
 
 ## State
 

@@ -4,15 +4,16 @@ import io.github.nicolasgoyon.schematicbrowser.source.SchematicSummary;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** The list of the search results. */
 final class ResultList extends ObjectSelectionList<ResultList.Row> {
     private static final int ROW_HEIGHT = 24;
-    private static final int WHITE = 0xFFFFFF;
-    private static final int GRAY = 0xA0A0A0;
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final int GRAY = 0xFFA0A0A0;
 
     private final Consumer<SchematicSummary> onSelect;
 
@@ -34,7 +35,7 @@ final class ResultList extends ObjectSelectionList<ResultList.Row> {
     }
 
     @Override
-    protected int getScrollbarPosition() {
+    protected int scrollBarX() {
         return getX() + width - 6;
     }
 
@@ -47,17 +48,18 @@ final class ResultList extends ObjectSelectionList<ResultList.Row> {
         }
 
         @Override
-        public void render(
-                GuiGraphics graphics, int index, int top, int left, int rowWidth, int rowHeight, int mouseX,
-                int mouseY, boolean hovering, float partialTick) {
+        public void extractContent(
+                GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+            int x = getContentX();
+            int y = getContentY();
             var font = minecraft.font;
-            graphics.drawString(font, font.plainSubstrByWidth(summary.name(), rowWidth - 4), left + 2, top + 2, WHITE);
+            graphics.text(font, font.plainSubstrByWidth(summary.name(), getContentWidth()), x, y, WHITE);
             Component author = Component.translatable("schematicbrowser.screen.by", summary.author());
-            graphics.drawString(font, author, left + 2, top + 12, GRAY);
+            graphics.text(font, author, x, y + 10, GRAY);
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             setSelected(this);
             onSelect.accept(summary);
             return true;

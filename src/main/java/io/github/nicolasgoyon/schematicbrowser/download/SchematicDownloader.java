@@ -43,21 +43,37 @@ public final class SchematicDownloader {
     private final Transport transport;
     private final AllowedHosts allowedHosts;
     private final long maxBytes;
+    private final StructureConverter converter;
     private final Executor executor;
     private final LongSupplier nanoClock;
 
-    public SchematicDownloader(Transport transport, AllowedHosts allowedHosts, long maxBytes, Executor executor) {
-        this(transport, allowedHosts, maxBytes, executor, System::nanoTime);
+    /**
+     * Makes a downloader.
+     *
+     * @param converter converts the structures that come from the file of a pack
+     */
+    public SchematicDownloader(
+            Transport transport, AllowedHosts allowedHosts, long maxBytes, StructureConverter converter,
+            Executor executor) {
+        this(transport, allowedHosts, maxBytes, converter, executor, System::nanoTime);
     }
 
     SchematicDownloader(
-            Transport transport, AllowedHosts allowedHosts, long maxBytes, Executor executor,
-            LongSupplier nanoClock) {
+            Transport transport, AllowedHosts allowedHosts, long maxBytes, StructureConverter converter,
+            Executor executor, LongSupplier nanoClock) {
         this.transport = transport;
         this.allowedHosts = allowedHosts;
         this.maxBytes = maxBytes;
+        this.converter = converter;
         this.executor = executor;
         this.nanoClock = nanoClock;
+    }
+
+    /** Changes a structure of a pack into a file for the player. */
+    @FunctionalInterface
+    public interface StructureConverter {
+        /** Gives the content of the file. It throws {@link IOException} for bad data. */
+        byte[] convert(byte[] structure) throws IOException;
     }
 
     /** Receives the progress of a download. */
@@ -106,7 +122,11 @@ public final class SchematicDownloader {
         Path part = folder.resolve("." + target.getFileName() + ".part");
         try {
             Files.createDirectories(folder);
-            fetch(request.uri(), part, progress, deadline);
+            if (FilePart.of(request.uri()).isPresent()) {
+                Files.write(part, structure(request.uri()));
+            } else {
+                fetch(request.uri(), part, progress, deadline);
+            }
             checkContent(part);
             move(part, target);
             return target;
@@ -114,6 +134,15 @@ public final class SchematicDownloader {
             throw new DownloadException(DownloadError.WRITE, "Cannot write " + target, e);
         } finally {
             deleteQuietly(part);
+        }
+    }
+
+    private byte[] structure(URI uri) throws DownloadException {
+        byte[] data = new PartFetcher(transport).get(uri, allowedHosts);
+        try {
+            return converter.convert(data);
+        } catch (IOException e) {
+            throw new DownloadException(DownloadError.NOT_A_SCHEMATIC, "Bad structure: " + uri, e);
         }
     }
 

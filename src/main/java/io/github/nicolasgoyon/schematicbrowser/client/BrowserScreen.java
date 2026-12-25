@@ -80,9 +80,8 @@ public final class BrowserScreen extends Screen {
         super(Component.translatable("schematicbrowser.screen.title"));
         this.parent = parent;
         this.services = BrowserServices.get();
-        List<SourceClient> clients = services.clients();
-        this.client = clients.isEmpty() ? Optional.empty() : Optional.of(clients.get(0));
-        this.pictures = client.map(c -> services.pictures(c.source()));
+        this.client = services.client();
+        this.pictures = services.pictures();
         this.state = new BrowserState(client.isPresent());
     }
 
@@ -258,7 +257,7 @@ public final class BrowserScreen extends Screen {
         }
         SchematicDetails details = state.details().get();
         Path root = services.bridge().schematicsRoot(minecraft.gameDirectory.toPath());
-        DownloadRequest request = new DownloadRequest(details.download(), client.get().source().id(),
+        DownloadRequest request = new DownloadRequest(details.download(), details.summary().sourceId(),
                 details.summary().name(), details.format(), root, existing);
         state.beginDownload();
         var downloader = services.downloader(client.get().source().allowedHosts());

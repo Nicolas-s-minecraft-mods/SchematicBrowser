@@ -27,12 +27,12 @@ public final class HttpTransport implements Transport {
 
     @Override
     public Response get(URI uri, Duration timeout) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(uri)
+        HttpRequest.Builder request = HttpRequest.newBuilder(uri)
                 .timeout(timeout)
                 .header("User-Agent", userAgent)
-                .GET()
-                .build();
-        HttpResponse<InputStream> answer = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+                .GET();
+        FilePart.of(uri).ifPresent(part -> request.header("Range", part.range()));
+        HttpResponse<InputStream> answer = client.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
         OptionalLong length = answer.headers().firstValueAsLong("Content-Length");
         return new Response(answer.statusCode(), length, answer.headers().firstValue("Location"), answer.body());
     }

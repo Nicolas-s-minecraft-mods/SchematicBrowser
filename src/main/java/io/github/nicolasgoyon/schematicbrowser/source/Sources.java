@@ -11,6 +11,7 @@ import java.util.List;
  *
  * <ul>
  *   <li>{@link MinemevSource}: the public API of MineMev, with the posts of RedenMC, Choculaterie and MCodex.
+ *   <li>{@link ModrinthSource}: the buildings in the packs of Modrinth that have an open license.
  * </ul>
  */
 public final class Sources {
@@ -19,6 +20,6 @@ public final class Sources {
 
     /** Makes the enabled sources, in order. They send their requests with the transport. */
     public static List<SchematicSource> enabled(Transport transport) {
-        return List.of(new MinemevSource(transport));
+        return List.of(new MinemevSource(transport), new ModrinthSource());
     }
 }

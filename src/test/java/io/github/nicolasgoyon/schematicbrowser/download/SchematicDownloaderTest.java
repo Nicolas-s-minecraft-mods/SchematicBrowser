@@ -30,7 +30,8 @@ class SchematicDownloaderTest {
     private final Fixtures.FakeTransport transport = new Fixtures.FakeTransport();
 
     private SchematicDownloader downloader(long maxBytes) {
-        return new SchematicDownloader(transport, AllowedHosts.of(Set.of("example.org")), maxBytes, Runnable::run);
+        return new SchematicDownloader(transport, AllowedHosts.of(Set.of("example.org")), maxBytes,
+                data -> data, Runnable::run);
     }
 
     private DownloadRequest request(String uri, ExistingFile existing) {
@@ -180,7 +181,7 @@ class SchematicDownloaderTest {
         AtomicLong clock = new AtomicLong();
         SchematicDownloader slow = new SchematicDownloader(
                 transport, AllowedHosts.of(Set.of("example.org")), SchematicDownloader.DEFAULT_MAX_BYTES,
-                Runnable::run, () -> clock.getAndAdd(SchematicDownloader.TOTAL_TIMEOUT.toNanos() + 1));
+                data -> data, Runnable::run, () -> clock.getAndAdd(SchematicDownloader.TOTAL_TIMEOUT.toNanos() + 1));
         DownloadException e = assertThrows(DownloadException.class,
                 () -> slow.downloadNow(request(FILE, ExistingFile.STOP), SchematicDownloader.Progress.NONE));
         assertEquals(DownloadError.TIMEOUT, e.error());

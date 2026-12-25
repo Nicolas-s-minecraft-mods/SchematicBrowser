@@ -3,8 +3,8 @@
 NeoForge client mod: an in-game browser of building schematics. Search, filter and download a schematic, then use it with Litematica (Forgematica).
 
 [![Build](https://img.shields.io/github/actions/workflow/status/Nicolas-s-minecraft-mods/SchematicBrowser/build.yml?branch=develop&label=build)](https://github.com/Nicolas-s-minecraft-mods/SchematicBrowser/actions/workflows/build.yml)
-![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-62B47A)
-![NeoForge](https://img.shields.io/badge/NeoForge-21.1-E68C37)
+![Minecraft 26.1.2](https://img.shields.io/badge/Minecraft-26.1.2-62B47A)
+![NeoForge](https://img.shields.io/badge/NeoForge-26.1.2-E68C37)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ## State

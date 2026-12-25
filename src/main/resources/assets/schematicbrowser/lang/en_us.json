@@ -1,6 +1,6 @@
 {
   "fml.menu.mods.info.description.schematicbrowser": "An in-game browser of building schematics. Search, filter and download a schematic, then use it with Litematica (Forgematica). Client only.",
-  "key.categories.schematicbrowser": "Schematic Browser",
+  "key.category.schematicbrowser.main": "Schematic Browser",
   "key.schematicbrowser.open": "Open the schematic browser",
   "schematicbrowser.download.done": "Downloaded: %s",
   "schematicbrowser.download.error.bad_target": "The target folder is not safe.",

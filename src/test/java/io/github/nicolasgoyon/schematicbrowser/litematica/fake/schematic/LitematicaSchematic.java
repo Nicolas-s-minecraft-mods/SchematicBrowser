@@ -1,7 +1,7 @@
 package io.github.nicolasgoyon.schematicbrowser.litematica.fake.schematic;
 
 import io.github.nicolasgoyon.schematicbrowser.litematica.fake.Calls;
-import java.io.File;
+import java.nio.file.Path;
 
 /** A fake of the class of Litematica with the same name. */
 public final class LitematicaSchematic {
@@ -11,8 +11,8 @@ public final class LitematicaSchematic {
         this.name = name;
     }
 
-    public static LitematicaSchematic createFromFile(File dir, String fileName) {
-        Calls.LOG.add("litematic " + dir.getName() + "/" + fileName);
+    public static LitematicaSchematic createFromFile(Path dir, String fileName) {
+        Calls.LOG.add("litematic " + dir.getFileName() + "/" + fileName);
         return Calls.failRead ? null : new LitematicaSchematic(fileName);
     }
 }

@@ -1,16 +1,16 @@
 name: Set up the build
 description: >-
-  Installs JDK 21 and Gradle. Restores the cache of the Gradle downloads, and gives more tries to a failed download.
+  Installs JDK 25 and Gradle. Restores the cache of the Gradle downloads, and gives more tries to a failed download.
   Run it after the checkout.
 
 runs:
   using: composite
   steps:
-    - name: Set up JDK 21
+    - name: Set up JDK 25
       uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         distribution: temurin
-        java-version: '21'
+        java-version: '25'
 
     # The cache contains the Gradle User Home caches: the dependencies, the Gradle distribution and the NeoForge
     # artifacts (neoformruntime). The jobs on develop and on main write the cache. The pull requests read the cache of

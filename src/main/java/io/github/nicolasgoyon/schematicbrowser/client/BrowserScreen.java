@@ -19,15 +19,15 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * The browser screen: a search field, the filters, the list of results, the details of the selected schematic, and
@@ -37,9 +37,9 @@ import org.lwjgl.glfw.GLFW;
  * {@code Minecraft.execute}.
  */
 public final class BrowserScreen extends Screen {
-    private static final int WHITE = 0xFFFFFF;
-    private static final int GRAY = 0xA0A0A0;
-    private static final int RED = 0xFF5555;
+    private static final int WHITE = 0xFFFFFFFF;
+    private static final int GRAY = 0xFFA0A0A0;
+    private static final int RED = 0xFFFF5555;
 
     @Nullable
     private final Screen parent;
@@ -87,9 +87,8 @@ public final class BrowserScreen extends Screen {
                 b -> search(0)), layout.widget(Widget.SEARCH)));
 
         BrowserLayout.Rect sortRect = layout.widget(Widget.SORT);
-        addRenderableWidget(CycleButton.<Sort>builder(s -> Component.translatable(s.translationKey()))
+        addRenderableWidget(CycleButton.<Sort>builder(s -> Component.translatable(s.translationKey()), sort)
                 .withValues(Sort.values())
-                .withInitialValue(sort)
                 .create(sortRect.x(), sortRect.y(), sortRect.width(), sortRect.height(),
                         Component.translatable("schematicbrowser.screen.sort"),
                         (button, value) -> {
@@ -97,9 +96,9 @@ public final class BrowserScreen extends Screen {
                             search(0);
                         }));
         BrowserLayout.Rect categoryRect = layout.widget(Widget.CATEGORY);
-        addRenderableWidget(CycleButton.<String>builder(BrowserScreen::categoryName)
+        addRenderableWidget(CycleButton.<String>builder(
+                BrowserScreen::categoryName, categories.contains(category) ? category : "")
                 .withValues(categories)
-                .withInitialValue(categories.contains(category) ? category : "")
                 .create(categoryRect.x(), categoryRect.y(), categoryRect.width(), categoryRect.height(),
                         Component.translatable("schematicbrowser.screen.category"),
                         (button, value) -> {
@@ -240,7 +239,7 @@ public final class BrowserScreen extends Screen {
     }
 
     private <T> void onClientThread(CompletableFuture<T> future, Consumer<T> onResult, Consumer<Throwable> onError) {
-        var unused = future.whenComplete((result, error) -> minecraft.execute(() -> {
+        var _ = future.whenComplete((result, error) -> minecraft.execute(() -> {
             if (error == null) {
                 onResult.accept(result);
             } else {
@@ -261,35 +260,35 @@ public final class BrowserScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (searchBox.isFocused() && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (searchBox.isFocused() && event.isConfirmation()) {
             search(0);
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawCenteredString(font, title, width / 2, 8, WHITE);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.centeredText(font, title, width / 2, 8, WHITE);
         renderDetails(graphics);
         renderStatus(graphics);
     }
 
-    private void renderDetails(GuiGraphics graphics) {
+    private void renderDetails(GuiGraphicsExtractor graphics) {
         BrowserLayout.Rect area = layout.details();
         int x = area.x();
         int y = area.y();
         int w = area.width();
         int bottom = area.bottom() - BrowserLayout.LINE;
         if (state.loadingDetails()) {
-            graphics.drawString(font, Component.translatable("schematicbrowser.screen.loading"), x, y, GRAY);
+            graphics.text(font, Component.translatable("schematicbrowser.screen.loading"), x, y, GRAY);
             return;
         }
         if (state.details().isEmpty()) {
             if (state.hasSource() && !state.page().items().isEmpty()) {
-                graphics.drawString(font, Component.translatable("schematicbrowser.screen.select"), x, y, GRAY);
+                graphics.text(font, Component.translatable("schematicbrowser.screen.select"), x, y, GRAY);
             }
             return;
         }
@@ -305,13 +304,13 @@ public final class BrowserScreen extends Screen {
         if (y > bottom) {
             return;
         }
-        graphics.drawString(font, font.plainSubstrByWidth(d.summary().name(), w), x, y, WHITE);
+        graphics.text(font, font.plainSubstrByWidth(d.summary().name(), w), x, y, WHITE);
         y += 12;
         for (Component line : lines) {
             if (y > bottom) {
                 return;
             }
-            graphics.drawString(font, font.substrByWidth(line, w).getString(), x, y, GRAY);
+            graphics.text(font, font.substrByWidth(line, w).getString(), x, y, GRAY);
             y += 10;
         }
         y += 4;
@@ -319,23 +318,23 @@ public final class BrowserScreen extends Screen {
             if (y > bottom) {
                 break;
             }
-            graphics.drawString(font, line, x, y, WHITE);
+            graphics.text(font, line, x, y, WHITE);
             y += 10;
         }
     }
 
-    private void renderStatus(GuiGraphics graphics) {
+    private void renderStatus(GuiGraphicsExtractor graphics) {
         BrowserLayout.Rect area = layout.status();
         int y = area.y();
         int x = area.x();
         if (state.searching()) {
-            graphics.drawString(font, Component.translatable("schematicbrowser.screen.loading"), x, y, GRAY);
+            graphics.text(font, Component.translatable("schematicbrowser.screen.loading"), x, y, GRAY);
         } else if (state.downloading()) {
             int percent = state.progressPercent();
             Component text = percent < 0
                     ? Component.translatable("schematicbrowser.screen.progress_bytes", state.downloadedBytes() / 1024)
                     : Component.translatable("schematicbrowser.screen.progress", percent);
-            graphics.drawString(font, text, x, y, GRAY);
+            graphics.text(font, text, x, y, GRAY);
         } else if (state.message().isPresent()) {
             BrowserState.Message m = state.message().get();
             Component text = Component.translatable(m.key(), m.args().toArray());
@@ -343,12 +342,12 @@ public final class BrowserScreen extends Screen {
                 if (y + BrowserLayout.LINE > area.bottom()) {
                     break;
                 }
-                graphics.drawString(font, line, x, y, m.error() ? RED : WHITE);
+                graphics.text(font, line, x, y, m.error() ? RED : WHITE);
                 y += BrowserLayout.LINE;
             }
         } else if (state.hasSource()) {
             Component text = Component.translatable("schematicbrowser.screen.page", state.page().page() + 1);
-            graphics.drawString(font, text, x, y, GRAY);
+            graphics.text(font, text, x, y, GRAY);
         }
     }
 

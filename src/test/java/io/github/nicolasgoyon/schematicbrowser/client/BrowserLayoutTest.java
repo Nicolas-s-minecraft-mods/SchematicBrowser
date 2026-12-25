@@ -98,6 +98,13 @@ class BrowserLayoutTest {
         }
         assertTrue(layout.details().height() >= MIN_DETAILS, at + ": the details area is too small");
         assertTrue(widgets.get(Widget.LIST).height() >= 4 * BrowserLayout.ROW, at + ": the list is too small");
+        Rect text = layout.textBelowPicture();
+        assertTrue(text.height() >= MIN_DETAILS, at + ": the text below the picture is too small");
+        layout.picture().ifPresent(picture -> {
+            assertFalse(picture.intersects(text), at + ": the picture overlaps the text");
+            assertTrue(picture.y() >= layout.details().y() && text.bottom() <= layout.details().bottom(),
+                    at + ": the picture or the text is outside the details");
+        });
         // The title is at the top center, from 8 to 17.
         for (Rect rect : rects) {
             assertTrue(rect.y() >= BrowserLayout.TOP, at + ": a rectangle covers the title: " + rect);
@@ -148,5 +155,28 @@ class BrowserLayoutTest {
         assertEquals(y, layout.widget(Widget.DOWNLOAD).y());
         assertEquals(y, layout.widget(Widget.PLACE).y());
         assertTrue(layout.widget(Widget.KEEP_BOTH).bottom() <= y);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en_us", "fr_fr"})
+    void theDetailsShowAPictureFrom480x270(String language) throws IOException {
+        for (int[] size : SIZES) {
+            if (size[0] >= 480) {
+                assertTrue(BrowserLayout.of(size[0], size[1], texts(language)).picture().isPresent(),
+                        language + " " + size[0] + "x" + size[1] + ": no picture");
+            }
+        }
+        Rect picture = BrowserLayout.of(960, 540, texts(language)).picture().orElseThrow();
+        assertEquals(picture.width() * 9 / 16, picture.height());
+    }
+
+    @Test
+    void aPictureKeepsItsProportionsAtTheCenter() {
+        Rect area = new Rect(10, 20, 160, 90);
+        assertEquals(new Rect(10, 20, 160, 90), area.fit(1920, 1080));
+        assertEquals(new Rect(45, 20, 90, 90), area.fit(50, 50));
+        assertEquals(new Rect(10, 57, 160, 16), area.fit(1000, 100));
+        assertTrue(area.contains(10, 20));
+        assertFalse(area.contains(170, 20));
     }
 }

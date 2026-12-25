@@ -30,6 +30,8 @@
   "schematicbrowser.screen.no_results": "La recherche n'a trouvé aucun schéma.",
   "schematicbrowser.screen.no_source": "Aucune source de schémas n'est activée dans cette version.",
   "schematicbrowser.screen.page": "Page %s",
+  "schematicbrowser.screen.picture_failed": "L'image n'est pas disponible.",
+  "schematicbrowser.screen.picture_number": "%s / %s",
   "schematicbrowser.screen.place": "Charger dans Forgematica",
   "schematicbrowser.screen.previous": "< Page",
   "schematicbrowser.screen.progress": "Téléchargement : %s %%",

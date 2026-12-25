@@ -56,7 +56,7 @@ The class `MinemevSource` uses the public API v2 of MineMev (`https://www.mineme
 - The API also gives the posts of the sites that MineMev connects: RedenMC, Choculaterie and MCodex. The results of a search mix the posts of these sites.
 - The id of a schematic is `<site>/<post id>`, for example `redenmc/4gt52k1071ksolotiters`.
 - A search sends `search?page=&pagesize=&sort=&search=&tag=&versions=`. The order "Most downloaded" sends `sort=downloads`. MineMev has no order by name: the order "Name" sends `sort=newest`.
-- The categories are the top tags of MineMev: `resource-farming`, `mob-farming`, `storage-tech`, `redstone-tech`, `slimestone`, `tnt-tech`, `item-transport` and `micellaneous`.
+- The categories are the tag `buildings` and the top tags of MineMev: `resource-farming`, `mob-farming`, `storage-tech`, `redstone-tech`, `slimestone`, `tnt-tech`, `item-transport` and `micellaneous`.
 - The details send two requests: `details/<site>/<id>/` and `files/<site>/<id>/`. The file is the first file with the type `litematic`, `schem` or `nbt`. With no such file, the screen shows an error.
 - The author in the details is the field `creators`. MineMev gives no size, no materials and no license.
 - The allowed hosts are `minemev.com`, `redenmc.com`, `choculaterie.com` and `mcodex.org`, with their subdomains. The files of the connected sites are on these hosts.

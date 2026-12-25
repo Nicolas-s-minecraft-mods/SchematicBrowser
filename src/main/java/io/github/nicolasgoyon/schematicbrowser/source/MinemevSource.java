@@ -37,10 +37,10 @@ public final class MinemevSource implements SchematicSource {
     private static final AllowedHosts HOSTS = AllowedHosts.of(Set.of(
             "minemev.com", "redenmc.com", "choculaterie.com", "mcodex.org"));
 
-    /** The top categories of MineMev. The names are the tag keys of the site. */
+    /** The buildings, then the top categories of MineMev. The names are the tag keys of the site. */
     private static final List<String> CATEGORIES = List.of(
-            "resource-farming", "mob-farming", "storage-tech", "redstone-tech", "slimestone", "tnt-tech",
-            "item-transport", "micellaneous");
+            "buildings", "resource-farming", "mob-farming", "storage-tech", "redstone-tech", "slimestone",
+            "tnt-tech", "item-transport", "micellaneous");
 
     private static final Map<Sort, String> SORTS = Map.of(
             Sort.NEWEST, "newest",

@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # The composite actions in .github/actions also pin actions.
+    directories:
+      - /
+      - /.github/actions/*
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: gradle
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    ignore:
+      # NeoForge must stay on 26.1.2.x (Minecraft 26.1.2). Update it by hand in gradle.properties.
+      - dependency-name: net.neoforged:neoforge

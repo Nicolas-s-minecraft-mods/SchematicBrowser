@@ -1,0 +1,8 @@
+{
+  "page": 0,
+  "pageCount": 2,
+  "items": [
+    {"id": "17", "name": "Oak House", "author": "builder", "downloads": 42},
+    {"id": "18", "name": "Stone Tower", "author": "mason", "downloads": 7}
+  ]
+}

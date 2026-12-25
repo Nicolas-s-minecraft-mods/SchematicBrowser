@@ -11,6 +11,7 @@ import io.github.nicolasgoyon.schematicbrowser.source.SearchQuery;
 import io.github.nicolasgoyon.schematicbrowser.source.Sort;
 import io.github.nicolasgoyon.schematicbrowser.source.SourceClient;
 import io.github.nicolasgoyon.schematicbrowser.source.SourceException;
+import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -40,11 +42,13 @@ public final class BrowserScreen extends Screen {
     private static final int WHITE = 0xFFFFFFFF;
     private static final int GRAY = 0xFFA0A0A0;
     private static final int RED = 0xFFFF5555;
+    private static final int SHADE = 0xC0000000;
 
     @Nullable
     private final Screen parent;
     private final BrowserServices services;
     private final Optional<SourceClient> client;
+    private final Optional<PictureTextures> pictures;
     private final BrowserState state;
     private String category = "";
     private Sort sort = Sort.POPULAR;
@@ -65,6 +69,7 @@ public final class BrowserScreen extends Screen {
         this.services = BrowserServices.get();
         List<SourceClient> clients = services.clients();
         this.client = clients.isEmpty() ? Optional.empty() : Optional.of(clients.get(0));
+        this.pictures = client.map(c -> services.pictures(c.source()));
         this.state = new BrowserState(client.isPresent());
     }
 
@@ -108,7 +113,7 @@ public final class BrowserScreen extends Screen {
 
         BrowserLayout.Rect listRect = layout.widget(Widget.LIST);
         list = new ResultList(minecraft, listRect.x(), listRect.y(), listRect.width(), listRect.height(),
-                this::select);
+                pictures, this::select);
         list.show(state.page().items());
         addRenderableWidget(list);
 
@@ -197,6 +202,7 @@ public final class BrowserScreen extends Screen {
                 SearchQuery.DEFAULT_PAGE_SIZE);
         int ticket = state.beginSearch(query);
         list.show(List.of());
+        pictures.ifPresent(PictureTextures::forgetFailures);
         onClientThread(client.get().search(query), result -> {
             state.searchDone(ticket, result);
             list.show(result.items());
@@ -269,6 +275,30 @@ public final class BrowserScreen extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (state.pictures().size() > 1
+                && layout.picture().filter(area -> area.contains(event.x(), event.y())).isPresent()) {
+            state.nextPicture();
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    /** Draws the current picture and, for more than one picture, its number at the bottom right. */
+    private void renderPicture(GuiGraphicsExtractor graphics, BrowserLayout.Rect area) {
+        List<URI> uris = state.pictures();
+        int index = state.pictureIndex();
+        pictures.ifPresent(p -> p.drawLarge(graphics, uris.get(index), area));
+        if (uris.size() > 1) {
+            Component number = Component.translatable("schematicbrowser.screen.picture_number", index + 1, uris.size());
+            int x = area.right() - font.width(number) - 3;
+            int y = area.bottom() - BrowserLayout.LINE;
+            graphics.fill(x - 3, y - 2, area.right(), area.bottom(), SHADE);
+            graphics.text(font, number, x, y, WHITE);
+        }
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         graphics.centeredText(font, title, width / 2, 8, WHITE);
@@ -277,7 +307,11 @@ public final class BrowserScreen extends Screen {
     }
 
     private void renderDetails(GuiGraphicsExtractor graphics) {
-        BrowserLayout.Rect area = layout.details();
+        boolean hasPicture = !state.pictures().isEmpty();
+        if (hasPicture) {
+            layout.picture().ifPresent(area -> renderPicture(graphics, area));
+        }
+        BrowserLayout.Rect area = hasPicture ? layout.textBelowPicture() : layout.details();
         int x = area.x();
         int y = area.y();
         int w = area.width();

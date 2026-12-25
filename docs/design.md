@@ -22,15 +22,15 @@ The browser screen is in the package `client`.
 
 - The key B opens the screen. The player can change the key in the controls (category "Schematic Browser"). The button "Config" of the mod in the mod list also opens the screen.
 - The top row has the search field, the button "Search", the order and the category. The key Enter in the search field starts the search.
-- The list at the left shows the results of one page: the name and the author. The buttons "< Page" and "Page >" change the page.
-- A click on a result shows its details at the right: name, author, size, Minecraft version, downloads, license and description.
+- The list at the left shows the results of one page: the picture, the name and the author. The buttons "< Page" and "Page >" change the page.
+- A click on a result shows its details at the right: pictures, name, author, size, Minecraft version, downloads, license and description.
 - The button "Download" downloads the file of the selected schematic. The status line shows the progress in percent, or in KiB when the server does not give the length.
 - When the file exists, the screen asks the player: "Keep both" or "Replace".
 - The button "Load in Forgematica" loads the downloaded file as a placement at the player. The button is active only in a world.
 - The status line shows the errors in red.
 - With no enabled source, the screen shows the message "No source of schematics is enabled in this version."
 - The requests and the downloads run on worker threads. The screen gets their results on the client thread.
-- The pictures of the schematics are not in the screen (**planned**, #5).
+- The details show one picture above the text. With more than one picture, a click on the picture shows the next picture, and its number is at the bottom right. When the space is too small, the screen shows no picture in the details.
 - The class `BrowserLayout` gives the positions of the widgets and of the text areas for each screen size, from 320x240 scaled. Each button gets the width of its text, with a minimum width.
 - The action buttons are at the bottom right. "Done" is at the right of the bottom row. "Download" and "Load in Forgematica" are on the same row or above it. "Keep both" and "Replace" are on the row above them. When the buttons of a row do not fit in the column, they go on more rows.
 - On a narrow screen, the order and the category go on two rows. The details text uses the space between the filters and the action buttons.
@@ -61,6 +61,17 @@ The class `MinemevSource` uses the public API v2 of MineMev (`https://www.mineme
 - The author in the details is the field `creators`. MineMev gives no size, no materials and no license.
 - The allowed hosts are `minemev.com`, `redenmc.com`, `choculaterie.com` and `mcodex.org`, with their subdomains. The files of the connected sites are on these hosts.
 - The minimum time between two requests is 1 second.
+
+## Pictures
+
+The logic of the pictures is in the package `picture`. The class `PictureTextures` of the package `client` makes the textures of the game.
+
+- The screen loads a picture when it draws it for the first time. Thus, it loads only the visible rows of the list.
+- A request uses HTTPS and an allowed host of the source. It does not follow the redirects. The limits are 8 MiB, 40 million pixels, 15 seconds to the headers and 30 seconds for the full picture.
+- Two worker threads get and decode the pictures. The formats are the formats that Java reads, for example PNG and JPEG. Java does not read WebP.
+- The mod keeps each picture in two sizes: 640x360 at most for the details and 144x81 at most for the list. It keeps the proportions.
+- The mod keeps 64 pictures at most, in memory only. It writes no picture on the disk. When the cache is full, it releases the picture that the screen used last a long time ago.
+- With no picture, the list shows an empty background and the details show the text "The picture is not available." A new search tries the failed pictures again.
 
 ## Download
 

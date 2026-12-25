@@ -7,6 +7,7 @@ import io.github.nicolasgoyon.schematicbrowser.source.SchematicSummary;
 import io.github.nicolasgoyon.schematicbrowser.source.SearchPage;
 import io.github.nicolasgoyon.schematicbrowser.source.SearchQuery;
 import io.github.nicolasgoyon.schematicbrowser.source.SourceException;
+import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -50,6 +51,7 @@ public final class BrowserState {
     private int searchTicket;
     private Optional<SchematicSummary> selected = Optional.empty();
     private Optional<SchematicDetails> details = Optional.empty();
+    private int picture;
     private boolean loadingDetails;
     private int detailsTicket;
     private boolean downloading;
@@ -121,6 +123,24 @@ public final class BrowserState {
         }
         loadingDetails = false;
         details = Optional.of(result);
+        picture = 0;
+    }
+
+    /** The pictures of the selected schematic. With no picture in the details, this is the picture of the list. */
+    public List<URI> pictures() {
+        return details.map(d -> d.pictures().isEmpty() ? d.summary().thumbnail().stream().toList() : d.pictures())
+                .orElse(List.of());
+    }
+
+    /** The index of the picture that the details show. */
+    public int pictureIndex() {
+        return picture;
+    }
+
+    /** Shows the next picture. The first picture follows the last picture. */
+    public void nextPicture() {
+        int count = pictures().size();
+        picture = count == 0 ? 0 : (picture + 1) % count;
     }
 
     /** Shows the failure of a request of details. */

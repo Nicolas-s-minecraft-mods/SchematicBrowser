@@ -6,9 +6,11 @@ import io.github.nicolasgoyon.schematicbrowser.download.HttpTransport;
 import io.github.nicolasgoyon.schematicbrowser.download.SchematicDownloader;
 import io.github.nicolasgoyon.schematicbrowser.download.Transport;
 import io.github.nicolasgoyon.schematicbrowser.litematica.LitematicaBridge;
+import io.github.nicolasgoyon.schematicbrowser.picture.PictureFetcher;
 import io.github.nicolasgoyon.schematicbrowser.source.SchematicSource;
 import io.github.nicolasgoyon.schematicbrowser.source.SourceClient;
 import io.github.nicolasgoyon.schematicbrowser.source.Sources;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +20,7 @@ public final class BrowserServices {
     private static BrowserServices instance;
 
     private final Map<String, SourceClient> clients = new LinkedHashMap<>();
+    private final Map<String, PictureTextures> pictures = new HashMap<>();
     private final Transport transport;
     private final LitematicaBridge bridge;
 
@@ -48,6 +51,12 @@ public final class BrowserServices {
     /** Gives the bridge to Forgematica. */
     public LitematicaBridge bridge() {
         return bridge;
+    }
+
+    /** Gives the pictures of a source. Call it on the client thread. */
+    PictureTextures pictures(SchematicSource source) {
+        return pictures.computeIfAbsent(source.id(),
+                id -> new PictureTextures(new PictureFetcher(transport), source.allowedHosts()));
     }
 
     /** Makes a downloader for the hosts of a source. */

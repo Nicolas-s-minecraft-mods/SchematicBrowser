@@ -30,6 +30,8 @@
   "schematicbrowser.screen.no_results": "The search found no schematic.",
   "schematicbrowser.screen.no_source": "No source of schematics is enabled in this version.",
   "schematicbrowser.screen.page": "Page %s",
+  "schematicbrowser.screen.picture_failed": "The picture is not available.",
+  "schematicbrowser.screen.picture_number": "%s / %s",
   "schematicbrowser.screen.place": "Load in Forgematica",
   "schematicbrowser.screen.previous": "< Page",
   "schematicbrowser.screen.progress": "Download: %s%%",
